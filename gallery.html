@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>作品展览馆 🎨 - 一根针的日常存档</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="shared.js"></script>
+  <style>
+    .type-filter {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 22px;
+    }
+    .filter-btn {
+      padding: 6px 16px;
+      border-radius: 20px;
+      border: 2px solid var(--lavender-200);
+      background: rgba(255,255,255,0.7);
+      color: var(--text-mid);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.2s;
+    }
+    .filter-btn.active, .filter-btn:hover {
+      background: var(--lavender-200);
+      border-color: var(--lavender-400);
+      color: var(--lavender-600);
+    }
+
+    .work-card {
+      background: rgba(255,255,255,0.88);
+      border: 2px solid var(--lavender-200);
+      border-radius: 20px;
+      overflow: hidden;
+      transition: all 0.3s cubic-bezier(0.34,1.56,0.64,1);
+      cursor: pointer;
+    }
+    .work-card:hover {
+      transform: translateY(-6px) scale(1.02);
+      box-shadow: 0 14px 36px var(--shadow-lav);
+      border-color: var(--lavender-300);
+    }
+
+    .work-thumb-area {
+      width: 100%;
+      padding-top: 66%;
+      position: relative;
+      background: linear-gradient(135deg, var(--lavender-100), var(--blush));
+    }
+    .work-thumb-area .thumb-inner {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 60px;
+    }
+    .work-thumb-area img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .work-card-body {
+      padding: 14px 16px;
+    }
+    .work-card-title {
+      font-weight: 700;
+      color: var(--lavender-600);
+      font-size: 14px;
+      margin-bottom: 6px;
+    }
+    .work-card-meta {
+      font-size: 11px;
+      color: var(--text-light);
+    }
+    .work-card-desc {
+      font-size: 12px;
+      color: var(--text-mid);
+      margin-top: 8px;
+      line-height: 1.5;
+    }
+
+    .type-icons {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin: 12px 0;
+    }
+    @media (max-width: 600px) {
+      .type-icons { grid-template-columns: repeat(2, 1fr); }
+    }
+    .type-icon-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding: 14px;
+      border-radius: 14px;
+      border: 2px solid var(--lavender-200);
+      background: rgba(255,255,255,0.7);
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: inherit;
+    }
+    .type-icon-btn:hover, .type-icon-btn.selected {
+      background: var(--lavender-200);
+      border-color: var(--lavender-400);
+      transform: translateY(-2px);
+    }
+    .type-icon-btn .ti-icon { font-size: 28px; }
+    .type-icon-btn .ti-name { font-size: 11px; color: var(--text-mid); font-weight: 600; }
+
+    /* 作品详情 Modal */
+    .work-detail-img {
+      width: 100%;
+      max-height: 280px;
+      object-fit: contain;
+      border-radius: 14px;
+      background: var(--lavender-50);
+      margin-bottom: 14px;
+    }
+
+    /* 图片上传预览 */
+    .img-upload-area {
+      border: 2px dashed var(--lavender-300);
+      border-radius: 14px;
+      padding: 24px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+      color: var(--text-light);
+      font-size: 13px;
+      position: relative;
+    }
+    .img-upload-area:hover {
+      background: var(--lavender-50);
+      border-color: var(--lavender-400);
+    }
+    .img-upload-area input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+      width: 100%;
+    }
+    .upload-preview {
+      width: 100%;
+      max-height: 180px;
+      object-fit: contain;
+      border-radius: 10px;
+      margin-top: 10px;
+      display: none;
+    }
+
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 18px;
+    }
+  </style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a href="index.html" class="site-logo">
+      <span class="logo-emoji">🪡</span>
+      <div>
+        <span class="logo-text">一根针的日常存档</span>
+        <span class="logo-sub">✿ 记录每一天的小美好 ✿</span>
+      </div>
+    </a>
+    <nav class="site-nav">
+      <a href="index.html">🏠 主页</a>
+      <a href="music.html">🎵 歌声</a>
+      <a href="gallery.html" class="active">🎨 作品</a>
+      <a href="sport.html">💪 运动</a>
+      <a href="diary.html">📔 日记</a>
+      <a href="collection.html">⭐ 收藏</a>
+      <a href="study.html">📚 学习</a>
+    </nav>
+  </div>
+</header>
+
+<div class="page-hero">
+  <span class="hero-deco">🎨</span>
+  <h1>作品展览馆</h1>
+  <p class="hero-sub">✿ 每一件作品都是用心留下的印记 ✿</p>
+  <div class="flower-row">🌿 ✿ 💜 ✿ 🎨 ✿ 💜 ✿ 🌿</div>
+</div>
+
+<div class="main-content">
+
+  <!-- 统计 -->
+  <div class="grid-3" style="margin-bottom: 24px;" id="work-stats">
+    <div class="stat-box"><span class="stat-num" id="cnt-all">0</span><div class="stat-label">🎨 全部作品</div></div>
+    <div class="stat-box"><span class="stat-num" id="cnt-draw">0</span><div class="stat-label">🖌 画画作品</div></div>
+    <div class="stat-box"><span class="stat-num" id="cnt-craft">0</span><div class="stat-label">🧸 手工作品</div></div>
+  </div>
+
+  <!-- 添加区 -->
+  <div class="card" style="margin-bottom: 24px;">
+    <div class="card-title">✨ 上传新作品</div>
+    <div class="form-group">
+      <label>作品类型</label>
+      <div class="type-icons">
+        <button class="type-icon-btn selected" data-type="画画" onclick="selectType(this)">
+          <span class="ti-icon">🖌</span><span class="ti-name">画画</span>
+        </button>
+        <button class="type-icon-btn" data-type="小说" onclick="selectType(this)">
+          <span class="ti-icon">📖</span><span class="ti-name">小说</span>
+        </button>
+        <button class="type-icon-btn" data-type="搞笑视频" onclick="selectType(this)">
+          <span class="ti-icon">🎬</span><span class="ti-name">搞笑视频</span>
+        </button>
+        <button class="type-icon-btn" data-type="手工" onclick="selectType(this)">
+          <span class="ti-icon">🧸</span><span class="ti-name">手工</span>
+        </button>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="form-group">
+        <label>作品名称</label>
+        <input type="text" id="work-name" placeholder="给作品起个名字～" />
+      </div>
+      <div class="form-group">
+        <label>创作日期</label>
+        <input type="date" id="work-date" />
+      </div>
+    </div>
+    <div class="form-group">
+      <label>作品描述 / 创作感想</label>
+      <textarea id="work-desc" placeholder="写下创作过程或心得感想~" rows="3"></textarea>
+    </div>
+    <div class="form-group">
+      <label>图片 / 封面（可选，上传后显示）</label>
+      <div class="img-upload-area">
+        <span style="font-size:28px;">📸</span><br/>
+        点击上传图片（jpg/png）
+        <input type="file" id="work-img" accept="image/*" onchange="previewImage(this)" />
+        <img class="upload-preview" id="img-preview" src="" alt="预览" />
+      </div>
+    </div>
+    <div class="form-group">
+      <label>外部链接（视频/小说链接，可选）</label>
+      <input type="url" id="work-link" placeholder="https://..." />
+    </div>
+    <div id="work-perm-area"></div>
+    <div id="work-video-area"></div>
+    <div id="work-doc-area"></div>
+    <button class="btn btn-primary" onclick="addWork()" style="margin-top: 6px;">✿ 展出这件作品！</button>
+  </div>
+
+  <!-- 筛选 -->
+  <div class="type-filter">
+    <button class="filter-btn active" data-f="all" onclick="filterWorks('all', this)">🌟 全部</button>
+    <button class="filter-btn" data-f="画画" onclick="filterWorks('画画', this)">🖌 画画</button>
+    <button class="filter-btn" data-f="小说" onclick="filterWorks('小说', this)">📖 小说</button>
+    <button class="filter-btn" data-f="搞笑视频" onclick="filterWorks('搞笑视频', this)">🎬 搞笑视频</button>
+    <button class="filter-btn" data-f="手工" onclick="filterWorks('手工', this)">🧸 手工</button>
+  </div>
+
+  <!-- 展览网格 -->
+  <div class="gallery-grid" id="works-grid">
+    <div class="empty-state" style="grid-column: 1/-1;">
+      <span class="empty-emoji">🎨</span>
+      <p>展览馆还是空的哦～<br/>快把你的作品展示出来吧！</p>
+    </div>
+  </div>
+
+  <div class="chiikawa-bar" style="margin-top: 32px;">
+    <span>🎨</span><span>💜</span><span>🖌</span><span>💜</span><span>📖</span>
+    <span>💜</span><span>🎬</span><span>💜</span><span>🧸</span><span>💜</span>
+    <span>🌿</span><span>💜</span><span>✨</span>
+  </div>
+
+</div>
+
+<!-- 作品详情 Modal -->
+<div class="modal-overlay" id="work-modal">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div id="modal-content"></div>
+  </div>
+</div>
+
+<footer class="site-footer">
+  <span class="footer-deco">💜🌿🐭💜🌿🐻💜🌿🐇💜</span>
+  <p>一根针的日常存档 ✿ 作品展览馆</p>
+</footer>
+
+<script>
+const TYPE_EMOJI = { '画画':'🖌','小说':'📖','搞笑视频':'🎬','手工':'🧸' };
+let selectedType = '画画';
+let currentFilter = 'all';
+
+function selectType(btn) {
+  document.querySelectorAll('.type-icon-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  selectedType = btn.dataset.type;
+}
+
+function previewImage(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const img = document.getElementById('img-preview');
+    img.src = e.target.result;
+    img.style.display = 'block';
+  };
+  reader.readAsDataURL(file);
+}
+
+function addWork() {
+  const name = document.getElementById('work-name').value.trim();
+  if (!name) { alert('请给作品起个名字～'); return; }
+  const imgSrc = document.getElementById('img-preview').src || '';
+
+  const works = JSON.parse(localStorage.getItem('ygnz_works') || '[]');
+  works.unshift({
+    name,
+    type: selectedType,
+    date: document.getElementById('work-date').value || new Date().toISOString().split('T')[0],
+    desc: document.getElementById('work-desc').value.trim(),
+    img: imgSrc && imgSrc !== window.location.href ? imgSrc : '',
+    link: document.getElementById('work-link').value.trim(),
+    perm: getPermValue('work-perm'),
+    videos: getUploadedFiles('work-video').map(f => ({name:f.name,size:f.size,dataUrl:f.dataUrl})),
+    docs: getUploadedFiles('work-doc').map(f => ({name:f.name,size:f.size,dataUrl:f.dataUrl}))
+  });
+  localStorage.setItem('ygnz_works', JSON.stringify(works));
+  loadWorks();
+  // 重置
+  document.getElementById('work-name').value = '';
+  document.getElementById('work-desc').value = '';
+  document.getElementById('work-link').value = '';
+  document.getElementById('img-preview').src = '';
+  document.getElementById('img-preview').style.display = 'none';
+  document.getElementById('work-img').value = '';
+}
+
+function loadWorks(filter) {
+  if (filter !== undefined) currentFilter = filter;
+  const works = JSON.parse(localStorage.getItem('ygnz_works') || '[]');
+  const grid = document.getElementById('works-grid');
+
+  // 统计
+  document.getElementById('cnt-all').textContent = works.length;
+  document.getElementById('cnt-draw').textContent = works.filter(w => w.type === '画画').length;
+  document.getElementById('cnt-craft').textContent = works.filter(w => w.type === '手工').length;
+
+  const filtered = currentFilter === 'all' ? works : works.filter(w => w.type === currentFilter);
+
+  if (!filtered.length) {
+    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1"><span class="empty-emoji">🎨</span><p>这个分类还没有作品哦～</p></div>`;
+    return;
+  }
+
+  grid.innerHTML = filtered.map((w, i) => {
+    const realIdx = works.indexOf(w);
+    return `
+    <div class="work-card" onclick="openWork(${realIdx})">
+      <div class="work-thumb-area">
+        ${w.img ? `<img src="${w.img}" alt="${w.name}" />` : `<div class="thumb-inner">${TYPE_EMOJI[w.type] || '🎨'}</div>`}
+      </div>
+      <div class="work-card-body">
+        <div style="margin-bottom:6px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+          <span class="work-type-badge">${TYPE_EMOJI[w.type]} ${w.type}</span>
+          <span class="perm-badge ${w.perm==='private'?'private':'public'}">${w.perm==='private'?'🔒 仅自己':'🌍 公开'}</span>
+        </div>
+        <div class="work-card-title">${w.name}</div>
+        <div class="work-card-meta">${w.date}</div>
+        ${w.desc ? `<div class="work-card-desc">${w.desc.substring(0,40)}${w.desc.length>40?'…':''}</div>` : ''}
+        <button onclick="event.stopPropagation();deleteWork(${realIdx})" style="margin-top:10px;background:none;border:none;color:var(--text-light);cursor:pointer;font-size:11px;">✕ 移除</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function filterWorks(f, btn) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  loadWorks(f);
+}
+
+function openWork(i) {
+  const works = JSON.parse(localStorage.getItem('ygnz_works') || '[]');
+  const w = works[i];
+  if (!w) return;
+  document.getElementById('modal-content').innerHTML = `
+    <div class="modal-title">${TYPE_EMOJI[w.type]} ${w.name}</div>
+    ${w.img ? `<img class="work-detail-img" src="${w.img}" alt="${w.name}" />` : ''}
+    <div style="margin-bottom:12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+      <span class="work-type-badge">${TYPE_EMOJI[w.type]} ${w.type}</span>
+      <span class="date-badge">${w.date}</span>
+      <span class="perm-badge ${w.perm==='private'?'private':'public'}">${w.perm==='private'?'🔒 仅自己':'🌍 公开'}</span>
+    </div>
+    ${w.desc ? `<div style="font-size:14px;color:var(--text-mid);line-height:1.8;margin-bottom:14px;">${w.desc}</div>` : ''}
+    ${w.link ? `<a href="${w.link}" target="_blank" class="btn btn-primary" style="display:inline-flex;margin-bottom:10px;">🔗 查看完整作品</a>` : ''}
+    ${(w.videos&&w.videos.length)||(w.docs&&w.docs.length) ? `<div class="attachment-row">
+      ${(w.videos||[]).map(v=>`<span class="attach-chip" onclick="playVideoInModal('${v.dataUrl}')">🎬 ${v.name}</span>`).join('')}
+      ${(w.docs||[]).map(d=>`<a class="attach-chip" href="${d.dataUrl}" download="${d.name}">📄 ${d.name}</a>`).join('')}
+    </div>` : ''}
+  `;
+  document.getElementById('work-modal').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('work-modal').classList.remove('open');
+}
+
+document.getElementById('work-modal').addEventListener('click', e => {
+  if (e.target === document.getElementById('work-modal')) closeModal();
+});
+
+function deleteWork(i) {
+  const works = JSON.parse(localStorage.getItem('ygnz_works') || '[]');
+  works.splice(i, 1);
+  localStorage.setItem('ygnz_works', JSON.stringify(works));
+  loadWorks();
+}
+
+function playVideoInModal(src) {
+  const el = document.createElement('div');
+  el.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,0.8);z-index:10001;display:flex;align-items:center;justify-content:center;';
+  el.innerHTML=`<div style="position:relative;"><video src="${src}" controls autoplay style="max-width:90vw;max-height:80vh;border-radius:12px;"></video><button onclick="this.closest('div').parentNode.remove()" style="position:absolute;top:-12px;right:-12px;width:28px;height:28px;border-radius:50%;border:none;background:#a855f7;color:#fff;cursor:pointer;">✕</button></div>`;
+  el.onclick = e => { if(e.target===el) el.remove(); };
+  document.body.appendChild(el);
+}
+
+// 初始化权限和上传组件
+document.getElementById('work-perm-area').innerHTML  = renderPermSelect('work-perm');
+document.getElementById('work-video-area').innerHTML = renderFileUpload('work-video','上传作品视频（可选）','video/*,.mp4,.mov','🎬');
+document.getElementById('work-doc-area').innerHTML   = renderFileUpload('work-doc','上传作品文档（可选）','.pdf,.doc,.docx,.txt,.ppt,.pptx','📄');
+</script>
+</body>
+</html>

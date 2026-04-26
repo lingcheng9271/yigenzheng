@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>薰衣日记本 📔 - 一根针的日常存档</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="shared.js"></script>
+  <style>
+    /* 日记纸效果 */
+    .diary-write-area {
+      background: rgba(255,255,255,0.95);
+      border: 2px solid var(--lavender-300);
+      border-radius: 20px;
+      padding: 28px 32px;
+      position: relative;
+      box-shadow:
+        4px 4px 0 rgba(216,180,254,0.3),
+        8px 8px 0 rgba(216,180,254,0.15);
+    }
+    .diary-write-area::before {
+      content: '';
+      position: absolute;
+      left: 50px;
+      top: 0;
+      bottom: 0;
+      width: 1px;
+      background: rgba(255,182,193,0.4);
+      border-radius: 0 0 20px 20px;
+    }
+
+    /* 心情选择 */
+    .mood-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 8px 0 14px;
+    }
+    .mood-chip {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 14px;
+      border-radius: 20px;
+      border: 2px solid var(--lavender-200);
+      background: rgba(255,255,255,0.8);
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 500;
+      transition: all 0.2s;
+      font-family: inherit;
+      color: var(--text-mid);
+    }
+    .mood-chip:hover, .mood-chip.picked {
+      background: var(--lavender-200);
+      border-color: var(--lavender-400);
+      color: var(--lavender-600);
+      transform: scale(1.05);
+    }
+
+    /* 天气选择 */
+    .weather-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .weather-chip {
+      padding: 4px 12px;
+      border-radius: 14px;
+      border: 2px solid var(--lavender-200);
+      background: rgba(255,255,255,0.8);
+      cursor: pointer;
+      font-size: 13px;
+      transition: all 0.2s;
+      font-family: inherit;
+      color: var(--text-mid);
+    }
+    .weather-chip:hover, .weather-chip.picked {
+      background: var(--lavender-100);
+      border-color: var(--lavender-400);
+      color: var(--lavender-600);
+    }
+
+    /* 日记卡片 */
+    .diary-card {
+      background: rgba(255,255,255,0.88);
+      border: 2px solid var(--lavender-200);
+      border-radius: 20px;
+      padding: 22px 26px;
+      margin-bottom: 18px;
+      position: relative;
+      transition: all 0.25s;
+      animation: fadeIn 0.4s ease;
+    }
+    .diary-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 4px;
+      border-radius: 20px 20px 0 0;
+      background: linear-gradient(90deg, var(--lavender-300), var(--lavender-400), var(--lavender-200));
+    }
+    .diary-card:hover {
+      box-shadow: 0 8px 28px var(--shadow-lav);
+      border-color: var(--lavender-300);
+      transform: translateY(-2px);
+    }
+    .diary-card .dc-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .diary-card .dc-date {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--lavender-600);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .diary-card .dc-mood-badge {
+      font-size: 18px;
+      background: var(--lavender-100);
+      border-radius: 10px;
+      padding: 3px 8px;
+    }
+    .diary-card .dc-weather {
+      font-size: 18px;
+    }
+    .diary-card .dc-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--lavender-600);
+      margin-bottom: 10px;
+    }
+    .diary-card .dc-content {
+      font-size: 14px;
+      color: var(--text-dark);
+      line-height: 1.9;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .diary-card .dc-tags {
+      margin-top: 12px;
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .diary-card .dc-footer {
+      margin-top: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* 展开/收起 */
+    .content-preview { max-height: 100px; overflow: hidden; position: relative; }
+    .content-preview.expanded { max-height: none; }
+    .content-preview:not(.expanded)::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 40px;
+      background: linear-gradient(transparent, rgba(255,255,255,0.95));
+    }
+    .expand-btn {
+      background: none;
+      border: none;
+      color: var(--lavender-500);
+      font-size: 12px;
+      cursor: pointer;
+      font-family: inherit;
+      padding: 2px 0;
+    }
+
+    /* 搜索栏 */
+    .search-bar {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+      align-items: center;
+    }
+    .search-bar input { flex: 1; }
+
+    /* 纸胶带装饰 */
+    .tape-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 6px 0;
+    }
+  </style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a href="index.html" class="site-logo">
+      <span class="logo-emoji">🪡</span>
+      <div>
+        <span class="logo-text">一根针的日常存档</span>
+        <span class="logo-sub">✿ 记录每一天的小美好 ✿</span>
+      </div>
+    </a>
+    <nav class="site-nav">
+      <a href="index.html">🏠 主页</a>
+      <a href="music.html">🎵 歌声</a>
+      <a href="gallery.html">🎨 作品</a>
+      <a href="sport.html">💪 运动</a>
+      <a href="diary.html" class="active">📔 日记</a>
+      <a href="collection.html">⭐ 收藏</a>
+      <a href="study.html">📚 学习</a>
+    </nav>
+  </div>
+</header>
+
+<div class="page-hero">
+  <span class="hero-deco">📔</span>
+  <h1>薰衣日记本</h1>
+  <p class="hero-sub">🌿 把每一天的温柔都写下来 💜</p>
+  <div class="flower-row">🌿 ✿ 💜 ✿ 📔 ✿ 💜 ✿ 🌿</div>
+</div>
+
+<div class="main-content">
+
+  <!-- 统计数字 -->
+  <div class="grid-3" style="margin-bottom: 24px;">
+    <div class="stat-box">
+      <span class="stat-num" id="cnt-diary">0</span>
+      <div class="stat-label">📔 日记总数</div>
+    </div>
+    <div class="stat-box">
+      <span class="stat-num" id="cnt-words">0</span>
+      <div class="stat-label">✏️ 累计字数</div>
+    </div>
+    <div class="stat-box">
+      <span class="stat-num" id="cnt-month-diary">0</span>
+      <div class="stat-label">🌸 本月日记</div>
+    </div>
+  </div>
+
+  <!-- 写日记区 -->
+  <div class="diary-write-area" style="margin-bottom: 28px;" id="write-area">
+    <div class="card-title" style="margin-bottom: 18px;">🌿 写今天的日记</div>
+
+    <div class="grid-2">
+      <div class="form-group">
+        <label>日期</label>
+        <input type="date" id="diary-date" />
+      </div>
+      <div class="form-group">
+        <label>日记标题</label>
+        <input type="text" id="diary-title" placeholder="给今天起个名字吧～" />
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>今天的心情</label>
+      <div class="mood-row">
+        <button class="mood-chip" data-mood="开心" data-emoji="😊">😊 开心</button>
+        <button class="mood-chip" data-mood="平静" data-emoji="😌">😌 平静</button>
+        <button class="mood-chip" data-mood="感动" data-emoji="🥹">🥹 感动</button>
+        <button class="mood-chip" data-mood="有点累" data-emoji="😮‍💨">😮‍💨 有点累</button>
+        <button class="mood-chip" data-mood="难过" data-emoji="🥺">🥺 难过</button>
+        <button class="mood-chip" data-mood="兴奋" data-emoji="🤩">🤩 兴奋</button>
+        <button class="mood-chip" data-mood="治愈" data-emoji="🌿">🌿 治愈</button>
+        <button class="mood-chip" data-mood="温柔" data-emoji="💜">💜 温柔</button>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>今天的天气</label>
+      <div class="weather-row">
+        <button class="weather-chip" data-weather="晴天">☀️ 晴天</button>
+        <button class="weather-chip" data-weather="多云">⛅ 多云</button>
+        <button class="weather-chip" data-weather="阴天">🌥 阴天</button>
+        <button class="weather-chip" data-weather="小雨">🌧 小雨</button>
+        <button class="weather-chip" data-weather="大雨">⛈ 大雨</button>
+        <button class="weather-chip" data-weather="雪天">❄️ 雪天</button>
+        <button class="weather-chip" data-weather="微风">🍃 微风</button>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>日记正文</label>
+      <textarea class="diary-paper" id="diary-content" placeholder="亲爱的日记，今天...
+
+（在这里写下你的故事，不用在意字数，写多少都好 🌿）" rows="10"></textarea>
+    </div>
+
+    <div class="form-group">
+      <label>标签（用空格分隔，例：日常 美食 治愈）</label>
+      <input type="text" id="diary-tags" placeholder="日常 美食 小确幸" />
+    </div>
+
+    <div id="diary-perm-area"></div>
+    <div id="diary-video-area"></div>
+    <div id="diary-doc-area"></div>
+
+    <div style="display:flex;gap:10px;flex-wrap:wrap;">
+      <button class="btn btn-primary" onclick="saveDiary()">💜 保存日记</button>
+      <button class="btn" onclick="clearForm()">🌿 清空重写</button>
+    </div>
+  </div>
+
+  <div class="divider">✿ ❀ ✿ ❀ ✿ ❀ ✿ ❀ ✿ ❀ ✿</div>
+
+  <!-- 搜索 -->
+  <div class="search-bar">
+    <input type="text" id="diary-search" placeholder="🔍 搜索日记内容..." oninput="searchDiaries()" />
+  </div>
+
+  <!-- 日记列表 -->
+  <div id="diaries-list">
+    <div class="empty-state">
+      <span class="empty-emoji">📔</span>
+      <p>还没有日记哦～<br/>写下今天的第一篇日记吧！</p>
+    </div>
+  </div>
+
+  <div class="chiikawa-bar" style="margin-top:28px;">
+    <span>📔</span><span>💜</span><span>🌿</span><span>💜</span><span>✏️</span>
+    <span>💜</span><span>🐭</span><span>💜</span><span>📔</span><span>💜</span>
+    <span>🌸</span><span>💜</span><span>✿</span>
+  </div>
+
+</div>
+
+<footer class="site-footer">
+  <span class="footer-deco">💜🌿🐭💜🌿🐻💜🌿🐇💜</span>
+  <p>一根针的日常存档 ✿ 薰衣日记本</p>
+</footer>
+
+<script>
+let selectedMood = '', selectedMoodEmoji = '';
+let selectedWeather = '', selectedWeatherEmoji = '';
+
+document.getElementById('diary-date').value = new Date().toISOString().split('T')[0];
+
+// 心情选择
+document.querySelectorAll('.mood-chip').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.mood-chip').forEach(b => b.classList.remove('picked'));
+    btn.classList.add('picked');
+    selectedMood = btn.dataset.mood;
+    selectedMoodEmoji = btn.dataset.emoji;
+  });
+});
+
+// 天气选择
+document.querySelectorAll('.weather-chip').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.weather-chip').forEach(b => b.classList.remove('picked'));
+    btn.classList.add('picked');
+    selectedWeather = btn.dataset.weather;
+    selectedWeatherEmoji = btn.textContent.trim().split(' ')[0];
+  });
+});
+
+function saveDiary() {
+  const content = document.getElementById('diary-content').value.trim();
+  if (!content) { alert('请写点什么再保存哦～'); return; }
+  const title = document.getElementById('diary-title').value.trim() || '今天的日记';
+  const date = document.getElementById('diary-date').value || new Date().toISOString().split('T')[0];
+  const tags = document.getElementById('diary-tags').value.trim().split(/\s+/).filter(Boolean);
+
+  const diaries = JSON.parse(localStorage.getItem('ygnz_diaries') || '[]');
+  diaries.unshift({
+    id: Date.now(),
+    title,
+    content,
+    date,
+    mood: selectedMood,
+    moodEmoji: selectedMoodEmoji,
+    weather: selectedWeather,
+    weatherEmoji: selectedWeatherEmoji,
+    tags,
+    wordCount: content.length,
+    perm: getPermValue('diary-perm'),
+    videos: getUploadedFiles('diary-video').map(f=>({name:f.name,size:f.size,dataUrl:f.dataUrl})),
+    docs: getUploadedFiles('diary-doc').map(f=>({name:f.name,size:f.size,dataUrl:f.dataUrl}))
+  });
+  localStorage.setItem('ygnz_diaries', JSON.stringify(diaries));
+  loadDiaries();
+  clearForm();
+
+  // 粒子效果
+  setTimeout(() => {
+    ['💜','🌿','📔','✨','⭐'].forEach((ch, i) => {
+      setTimeout(() => {
+        const el = document.createElement('div');
+        el.style.cssText = `position:fixed;font-size:20px;left:${25+Math.random()*50}%;top:40%;z-index:9999;pointer-events:none;animation:noteFloat 2.5s ease-out forwards;`;
+        el.textContent = ch;
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 2600);
+      }, i * 100);
+    });
+  }, 100);
+}
+
+function clearForm() {
+  document.getElementById('diary-title').value = '';
+  document.getElementById('diary-content').value = '';
+  document.getElementById('diary-tags').value = '';
+  document.getElementById('diary-date').value = new Date().toISOString().split('T')[0];
+  document.querySelectorAll('.mood-chip, .weather-chip').forEach(b => b.classList.remove('picked'));
+  selectedMood = ''; selectedMoodEmoji = '';
+  selectedWeather = ''; selectedWeatherEmoji = '';
+}
+
+function loadDiaries(filter) {
+  let diaries = JSON.parse(localStorage.getItem('ygnz_diaries') || '[]');
+  if (filter) {
+    diaries = diaries.filter(d =>
+      d.title.includes(filter) || d.content.includes(filter) ||
+      (d.tags && d.tags.some(t => t.includes(filter)))
+    );
+  }
+
+  // 更新统计
+  const all = JSON.parse(localStorage.getItem('ygnz_diaries') || '[]');
+  document.getElementById('cnt-diary').textContent = all.length;
+  document.getElementById('cnt-words').textContent = all.reduce((a,b) => a + (b.wordCount||0), 0);
+  const nowYM = new Date().toISOString().substring(0,7);
+  document.getElementById('cnt-month-diary').textContent = all.filter(d => d.date.startsWith(nowYM)).length;
+
+  const container = document.getElementById('diaries-list');
+  if (!diaries.length) {
+    container.innerHTML = filter
+      ? `<div class="empty-state"><span class="empty-emoji">🔍</span><p>没有找到相关日记哦</p></div>`
+      : `<div class="empty-state"><span class="empty-emoji">📔</span><p>还没有日记哦～</p></div>`;
+    return;
+  }
+
+  container.innerHTML = diaries.map((d, i) => `
+    <div class="diary-card">
+      <div class="dc-header">
+        <div class="dc-date">
+          ${d.moodEmoji ? `<span class="dc-mood-badge">${d.moodEmoji} ${d.mood}</span>` : ''}
+          ${d.weatherEmoji ? `<span class="dc-weather">${d.weatherEmoji}</span>` : ''}
+          <span style="color:var(--text-light);font-weight:400;">${d.date}</span>
+        </div>
+        <button onclick="deleteDiary(${d.id})" style="background:none;border:none;color:var(--text-light);cursor:pointer;font-size:13px;transition:color 0.2s;" onmouseover="this.style.color='#e879f9'" onmouseout="this.style.color='var(--text-light)'">✕ 删除</button>
+      </div>
+      <div class="dc-title">${d.title}</div>
+      <div class="content-preview" id="preview-${d.id}">
+        <div class="dc-content">${escapeHtml(d.content)}</div>
+      </div>
+      <div class="dc-footer">
+        ${d.content.length > 120
+          ? `<button class="expand-btn" onclick="toggleExpand('${d.id}', this)">展开全文 ▾</button>`
+          : '<span></span>'
+        }
+        <span style="font-size:11px;color:var(--text-light);">${d.wordCount || 0} 字</span>
+      </div>
+      ${d.tags && d.tags.length ? `<div class="dc-tags">${d.tags.map(t => `<span class="tag">#${t}</span>`).join('')}</div>` : ''}
+    </div>
+  `).join('');
+}
+
+function toggleExpand(id, btn) {
+  const el = document.getElementById('preview-' + id);
+  if (el.classList.contains('expanded')) {
+    el.classList.remove('expanded');
+    btn.textContent = '展开全文 ▾';
+  } else {
+    el.classList.add('expanded');
+    btn.textContent = '收起 ▴';
+  }
+}
+
+function deleteDiary(id) {
+  if (!confirm('确定要删除这篇日记吗？\n删除后无法恢复哦...')) return;
+  let diaries = JSON.parse(localStorage.getItem('ygnz_diaries') || '[]');
+  diaries = diaries.filter(d => d.id !== id);
+  localStorage.setItem('ygnz_diaries', JSON.stringify(diaries));
+  loadDiaries();
+}
+
+function searchDiaries() {
+  const q = document.getElementById('diary-search').value.trim();
+  loadDiaries(q || undefined);
+}
+
+function escapeHtml(str) {
+  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+// noteFloat 动画
+const s2 = document.createElement('style');
+s2.textContent = `@keyframes noteFloat{0%{opacity:0.9;transform:translateY(0)}100%{opacity:0;transform:translateY(-90px)}}`;
+document.head.appendChild(s2);
+
+loadDiaries();
+
+// 初始化权限和上传组件
+document.getElementById('diary-perm-area').innerHTML  = renderPermSelect('diary-perm','private');
+document.getElementById('diary-video-area').innerHTML = renderFileUpload('diary-video','上传今日视频（可选）','video/*,.mp4,.mov','🎬');
+document.getElementById('diary-doc-area').innerHTML   = renderFileUpload('diary-doc','上传附件文档（可选）','.pdf,.doc,.docx,.txt','📄');
+</script>
+
+</body>
+</html>

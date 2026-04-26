@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>一根针的日常存档 🪡</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="shared.js"></script>
+  <style>
+    /* ===== 主页专属 ===== */
+    .hero-main {
+      text-align: center;
+      padding: 56px 20px 40px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-title-wrap {
+      position: relative;
+      display: inline-block;
+    }
+
+    .hero-main h1 {
+      font-size: 38px;
+      font-weight: 700;
+      color: var(--lavender-600);
+      letter-spacing: 4px;
+      text-shadow: 2px 2px 0 rgba(216,180,254,0.6);
+      position: relative;
+    }
+
+    .hero-main h1::before,
+    .hero-main h1::after {
+      content: '🪡';
+      font-size: 24px;
+      vertical-align: middle;
+      margin: 0 10px;
+    }
+
+    .hero-main .sub-title {
+      font-size: 14px;
+      color: var(--text-light);
+      letter-spacing: 3px;
+      margin-top: 10px;
+      display: block;
+    }
+
+    .float-deco {
+      position: absolute;
+      font-size: 28px;
+      opacity: 0.5;
+      pointer-events: none;
+    }
+
+    .float-deco:nth-child(1) { top: 10%; left: 5%; animation: float 4s ease-in-out infinite; }
+    .float-deco:nth-child(2) { top: 20%; right: 6%; animation: float 3.5s ease-in-out infinite 0.5s; }
+    .float-deco:nth-child(3) { top: 60%; left: 3%; animation: float 5s ease-in-out infinite 1s; }
+    .float-deco:nth-child(4) { top: 55%; right: 4%; animation: float 4.5s ease-in-out infinite 1.5s; }
+    .float-deco:nth-child(5) { bottom: 10%; left: 12%; animation: float 3.8s ease-in-out infinite 0.3s; }
+    .float-deco:nth-child(6) { bottom: 15%; right: 10%; animation: float 4.2s ease-in-out infinite 0.8s; }
+
+    /* 花边大框 */
+    .main-lace-frame {
+      max-width: 900px;
+      margin: 0 auto 40px;
+      border: 3px solid var(--lavender-300);
+      border-radius: 28px;
+      padding: 30px;
+      background: rgba(255,255,255,0.7);
+      box-shadow:
+        0 0 0 6px rgba(216,180,254,0.2),
+        0 0 0 7px var(--lavender-200),
+        0 8px 32px var(--shadow-lav);
+      position: relative;
+    }
+
+    .main-lace-frame .lace-top,
+    .main-lace-frame .lace-bottom {
+      text-align: center;
+      color: var(--lavender-400);
+      font-size: 13px;
+      letter-spacing: 3px;
+      overflow: hidden;
+      white-space: nowrap;
+      padding: 4px 0;
+    }
+
+    .main-lace-frame .lace-top {
+      border-bottom: 1px dashed var(--lavender-200);
+      margin-bottom: 22px;
+    }
+
+    .main-lace-frame .lace-bottom {
+      border-top: 1px dashed var(--lavender-200);
+      margin-top: 22px;
+    }
+
+    /* 6格入口卡片 */
+    .nav-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+
+    @media (max-width: 700px) {
+      .nav-grid { grid-template-columns: repeat(2, 1fr); }
+      .hero-main h1 { font-size: 24px; letter-spacing: 2px; }
+    }
+
+    @media (max-width: 420px) {
+      .nav-grid { grid-template-columns: 1fr; }
+    }
+
+    .nav-card {
+      display: block;
+      text-decoration: none;
+      background: linear-gradient(145deg, rgba(255,255,255,0.92), rgba(243,232,255,0.7));
+      border: 2px solid var(--lavender-200);
+      border-radius: 22px;
+      padding: 28px 20px;
+      text-align: center;
+      transition: all 0.3s cubic-bezier(0.34,1.56,0.64,1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .nav-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 4px;
+      border-radius: 22px 22px 0 0;
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .nav-card:hover::before { opacity: 1; }
+
+    .nav-card:nth-child(1)::before { background: linear-gradient(90deg, #c084fc, #e879f9); }
+    .nav-card:nth-child(2)::before { background: linear-gradient(90deg, #f472b6, #fb7185); }
+    .nav-card:nth-child(3)::before { background: linear-gradient(90deg, #34d399, #6ee7b7); }
+    .nav-card:nth-child(4)::before { background: linear-gradient(90deg, #818cf8, #a5b4fc); }
+    .nav-card:nth-child(5)::before { background: linear-gradient(90deg, #fbbf24, #f59e0b); }
+    .nav-card:nth-child(6)::before { background: linear-gradient(90deg, #22d3ee, #67e8f9); }
+
+    .nav-card:hover {
+      transform: translateY(-6px) scale(1.02);
+      box-shadow: 0 14px 36px var(--shadow-lav);
+      border-color: var(--lavender-400);
+    }
+
+    .nav-card .nav-emoji {
+      font-size: 48px;
+      display: block;
+      margin-bottom: 12px;
+      transition: transform 0.3s;
+    }
+
+    .nav-card:hover .nav-emoji {
+      transform: scale(1.15) rotate(5deg);
+    }
+
+    .nav-card .nav-name {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--lavender-600);
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    .nav-card .nav-desc {
+      font-size: 11px;
+      color: var(--text-light);
+      line-height: 1.6;
+      display: block;
+    }
+
+    /* 欢迎卡片 */
+    .welcome-card {
+      max-width: 680px;
+      margin: 0 auto 32px;
+      background: linear-gradient(135deg, var(--blush), var(--lavender-100), var(--mint));
+      border: 2px solid var(--lavender-200);
+      border-radius: 20px;
+      padding: 22px 28px;
+      text-align: center;
+    }
+
+    .welcome-card p {
+      font-size: 14px;
+      color: var(--text-mid);
+      line-height: 1.9;
+    }
+
+    .welcome-card strong {
+      color: var(--lavender-600);
+    }
+
+    /* 日期时钟 */
+    .clock-box {
+      background: rgba(255,255,255,0.75);
+      border: 2px solid var(--lavender-200);
+      border-radius: 14px;
+      padding: 10px 20px;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      color: var(--text-mid);
+      margin-top: 16px;
+      letter-spacing: 1px;
+    }
+
+    .clock-box #datetime {
+      color: var(--lavender-600);
+      font-weight: 600;
+    }
+
+    /* 吉伊卡哇角色行 */
+    .chara-row {
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      gap: 6px;
+      margin: 24px 0;
+      flex-wrap: wrap;
+    }
+
+    .chara-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .chara-box .c-emoji {
+      font-size: 40px;
+      animation: float 3s ease-in-out infinite;
+    }
+
+    .chara-box:nth-child(2) .c-emoji { animation-delay: 0.4s; font-size: 34px; }
+    .chara-box:nth-child(3) .c-emoji { animation-delay: 0.8s; }
+    .chara-box:nth-child(4) .c-emoji { animation-delay: 1.2s; font-size: 36px; }
+    .chara-box:nth-child(5) .c-emoji { animation-delay: 0.6s; font-size: 32px; }
+
+    .chara-box .c-name {
+      font-size: 10px;
+      color: var(--text-light);
+      letter-spacing: 1px;
+    }
+
+    /* 薰衣草花束装饰 */
+    .lavender-bunch {
+      display: inline-block;
+      font-size: 22px;
+      letter-spacing: 2px;
+    }
+
+    /* ===== 背景音乐播放器 ===== */
+    #music-player {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 1000;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+    }
+    .music-btn {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--lavender-400), #c084fc);
+      border: 3px solid white;
+      box-shadow: 0 4px 18px rgba(168,85,247,0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      cursor: pointer;
+      transition: all 0.3s;
+      animation: musicPulse 2.5s ease-in-out infinite;
+    }
+    .music-btn:hover { transform: scale(1.12); box-shadow: 0 6px 24px rgba(168,85,247,0.6); }
+    @keyframes musicPulse {
+      0%,100% { box-shadow: 0 4px 18px rgba(168,85,247,0.45); }
+      50%      { box-shadow: 0 4px 28px rgba(168,85,247,0.75); }
+    }
+    .music-panel {
+      background: rgba(255,255,255,0.95);
+      border: 2px solid var(--lavender-200);
+      border-radius: 20px;
+      padding: 16px 18px;
+      width: 240px;
+      box-shadow: 0 8px 32px var(--shadow-lav);
+      display: none;
+      text-align: center;
+      backdrop-filter: blur(8px);
+    }
+    .music-panel.open { display: block; animation: fadeIn 0.3s ease; }
+    .music-season-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--lavender-600);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .music-track-name {
+      font-size: 12px;
+      color: var(--text-mid);
+      margin-bottom: 12px;
+      line-height: 1.5;
+    }
+    .music-controls {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .mc-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 2px solid var(--lavender-200);
+      background: rgba(255,255,255,0.9);
+      cursor: pointer;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+    }
+    .mc-btn:hover { background: var(--lavender-100); border-color: var(--lavender-400); }
+    .mc-btn.active { background: var(--lavender-200); border-color: var(--lavender-400); }
+    .volume-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-light);
+    }
+    .volume-row input[type=range] {
+      flex: 1;
+      accent-color: var(--lavender-400);
+      height: 4px;
+    }
+    .music-note-deco {
+      font-size: 11px;
+      color: var(--text-light);
+      margin-top: 8px;
+      letter-spacing: 1px;
+    }
+    .season-switch {
+      display: flex;
+      gap: 6px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+    .ss-btn {
+      padding: 3px 10px;
+      border-radius: 10px;
+      border: 1.5px solid var(--lavender-200);
+      background: rgba(255,255,255,0.8);
+      font-size: 11px;
+      cursor: pointer;
+      font-family: inherit;
+      color: var(--text-mid);
+      transition: all 0.2s;
+    }
+    .ss-btn:hover, .ss-btn.active { background: var(--lavender-100); border-color: var(--lavender-400); color: var(--lavender-600); }
+
+    /* 底部统计卡 */
+    .bottom-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      max-width: 600px;
+      margin: 0 auto 40px;
+    }
+
+    @media (max-width: 500px) {
+      .bottom-stats { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- 顶部导航 -->
+<header class="site-header">
+  <div class="header-inner">
+    <a href="index.html" class="site-logo">
+      <span class="logo-emoji">🪡</span>
+      <div>
+        <span class="logo-text">一根针的日常存档</span>
+        <span class="logo-sub">✿ 记录每一天的小美好 ✿</span>
+      </div>
+    </a>
+    <nav class="site-nav">
+      <a href="index.html" class="active">🏠 主页</a>
+      <a href="music.html">🎵 歌声</a>
+      <a href="gallery.html">🎨 作品</a>
+      <a href="sport.html">💪 运动</a>
+      <a href="diary.html">📔 日记</a>
+      <a href="collection.html">⭐ 收藏</a>
+      <a href="study.html">📚 学习</a>
+    </nav>
+  </div>
+</header>
+
+<!-- 主页 Hero -->
+<div class="hero-main">
+  <span class="float-deco">🌿</span>
+  <span class="float-deco">🐾</span>
+  <span class="float-deco">💜</span>
+  <span class="float-deco">✿</span>
+  <span class="float-deco">🌸</span>
+  <span class="float-deco">⭐</span>
+
+  <div>
+    <div class="lavender-bunch">💜🌿💜🌿💜🌿💜🌿💜</div>
+    <h1 class="hero-title-wrap">一根针的日常存档</h1>
+    <span class="sub-title">✿ 每一天都是值得珍藏的小宝贝 ✿</span>
+
+    <div class="clock-box">
+      <span>🕐</span>
+      <span id="datetime">载入中...</span>
+    </div>
+  </div>
+</div>
+
+<div class="main-content">
+
+  <!-- 欢迎卡片 -->
+  <div class="welcome-card">
+    <p>
+      欢迎来到 <strong>一根针的日常存档</strong> ！🐾<br />
+      这里记录着我的<strong>歌声、作品、运动、日记、收藏和学习</strong>。<br />
+      每一天都值得被温柔地记住 🌿✨
+    </p>
+    <div class="chara-row" style="margin-bottom: 0; margin-top: 16px;">
+      <div class="chara-box">
+        <span class="c-emoji">🐭</span>
+        <span class="c-name">吉伊</span>
+      </div>
+      <div class="chara-box">
+        <span class="c-emoji">🐻</span>
+        <span class="c-name">小八</span>
+      </div>
+      <div class="chara-box">
+        <span class="c-emoji">🐇</span>
+        <span class="c-name">乌萨奇</span>
+      </div>
+      <div class="chara-box">
+        <span class="c-emoji">🦔</span>
+        <span class="c-name">栗子</span>
+      </div>
+      <div class="chara-box">
+        <span class="c-emoji">🐱</span>
+        <span class="c-name">小猫</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 导航大框 -->
+  <div class="main-lace-frame">
+    <div class="lace-top">✿ ❀ ✿ ❀ ✿ ❀ ✿ ❀ ✿ ❀ ✿ ❀ ✿ ❀ ✿ ❀ ✿ ❀ ✿ ❀ ✿ ❀ ✿</div>
+
+    <div class="nav-grid">
+      <a href="music.html" class="nav-card">
+        <span class="nav-emoji">🎵</span>
+        <span class="nav-name">歌声小天地</span>
+        <span class="nav-desc">记录唱歌日常<br/>收藏喜欢的歌曲</span>
+      </a>
+
+      <a href="gallery.html" class="nav-card">
+        <span class="nav-emoji">🎨</span>
+        <span class="nav-name">作品展览馆</span>
+        <span class="nav-desc">画画·小说·视频<br/>手工作品大合集</span>
+      </a>
+
+      <a href="sport.html" class="nav-card">
+        <span class="nav-emoji">🌸</span>
+        <span class="nav-name">元气运动日记</span>
+        <span class="nav-desc">运动打卡记录<br/>每天动起来！</span>
+      </a>
+
+      <a href="diary.html" class="nav-card">
+        <span class="nav-emoji">📔</span>
+        <span class="nav-name">薰衣日记本</span>
+        <span class="nav-desc">写下心情点滴<br/>温柔留存每一天</span>
+      </a>
+
+      <a href="collection.html" class="nav-card">
+        <span class="nav-emoji">⭐</span>
+        <span class="nav-name">美好收藏夹</span>
+        <span class="nav-desc">一切美好的事物<br/>都收藏在这里</span>
+      </a>
+
+      <a href="study.html" class="nav-card">
+        <span class="nav-emoji">📚</span>
+        <span class="nav-name">安静学习角落</span>
+        <span class="nav-desc">英语学习打卡<br/>一点一滴积累</span>
+      </a>
+    </div>
+
+    <div class="lace-bottom">✿ ❀ ✿ ❀ ✿ ❀ ✿ ❀ ✿ ❀ ✿ ❀ ✿ ❀ ✿ ❀ ✿ ❀ ✿ ❀ ✿ ❀ ✿</div>
+  </div>
+
+  <!-- 底部统计 -->
+  <div class="bottom-stats">
+    <div class="stat-box">
+      <span class="stat-num" id="stat-days">0</span>
+      <div class="stat-label">✿ 建站天数</div>
+    </div>
+    <div class="stat-box">
+      <span class="stat-num" id="stat-diaries">0</span>
+      <div class="stat-label">📔 日记篇数</div>
+    </div>
+    <div class="stat-box">
+      <span class="stat-num" id="stat-songs">0</span>
+      <div class="stat-label">🎵 收藏歌曲</div>
+    </div>
+  </div>
+
+  <div class="chiikawa-bar">
+    <span>🌿</span><span>💜</span><span>🐭</span><span>💜</span>
+    <span>🌸</span><span>💜</span><span>🐻</span><span>💜</span>
+    <span>✿</span><span>💜</span><span>🐇</span><span>💜</span>
+    <span>🌿</span><span>💜</span><span>⭐</span><span>💜</span><span>🌿</span>
+  </div>
+
+  <div class="lavender-decoration">
+    𝓵𝓪𝓿𝓮𝓷𝓭𝓮𝓻 · 薰衣草 · 每日存档 · 一根针 · ❀ · 日常记录 · 美好留存
+  </div>
+
+</div>
+
+<!-- ===== 背景音乐播放器 ===== -->
+<div id="music-player">
+  <div class="music-panel" id="music-panel">
+    <div class="music-season-label">
+      <span id="season-icon">🌸</span>
+      <span id="season-name">春日</span>
+      <span>· 背景音乐</span>
+    </div>
+    <div class="music-track-name" id="track-name">🎵 点击下方上传音乐文件</div>
+    <div class="music-controls">
+      <button class="mc-btn" onclick="prevTrack()" title="上一首">⏮</button>
+      <button class="mc-btn" id="play-pause-btn" onclick="togglePlay()" title="播放/暂停">▶</button>
+      <button class="mc-btn" onclick="nextTrack()" title="下一首">⏭</button>
+    </div>
+    <div class="volume-row">
+      <span>🔈</span>
+      <input type="range" id="volume-slider" min="0" max="100" value="40" oninput="setVolume(this.value)" />
+      <span>🔊</span>
+    </div>
+    <div class="season-switch">
+      <button class="ss-btn" data-season="spring" onclick="switchSeason('spring')">🌸 春</button>
+      <button class="ss-btn" data-season="summer" onclick="switchSeason('summer')">🌻 夏</button>
+      <button class="ss-btn" data-season="autumn" onclick="switchSeason('autumn')">🍂 秋</button>
+      <button class="ss-btn" data-season="winter" onclick="switchSeason('winter')">❄️ 冬</button>
+    </div>
+    <!-- 上传音乐 -->
+    <div style="margin-top:10px;border-top:1px dashed var(--lavender-200);padding-top:10px;">
+      <label style="font-size:11px;color:var(--text-light);display:block;margin-bottom:6px;">📂 为当前季节添加音乐</label>
+      <label class="mc-btn" style="width:auto;padding:0 12px;border-radius:10px;font-size:11px;gap:4px;cursor:pointer;display:flex;align-items:center;justify-content:center;">
+        <span>➕ 选择音乐文件</span>
+        <input type="file" accept="audio/*" multiple style="display:none" onchange="uploadMusicFiles(this)">
+      </label>
+      <div id="track-list" style="margin-top:8px;max-height:90px;overflow-y:auto;"></div>
+    </div>
+    <div class="music-note-deco">♪ ♫ 治愈纯音乐 ♫ ♪</div>
+  </div>
+  <button class="music-btn" onclick="toggleMusicPanel()" id="music-toggle-btn" title="背景音乐">🎵</button>
+</div>
+<audio id="bg-audio" loop></audio>
+
+<!-- 页脚 -->
+<footer class="site-footer">
+  <span class="footer-deco">💜🌿🐭💜🌿🐻💜🌿🐇💜</span>
+  <p>一根针的日常存档 ✿ 用温柔记录每一天</p>
+  <p style="margin-top: 6px; opacity: 0.7;">made with 💜 &amp; 薰衣草的温柔</p>
+</footer>
+
+<script>
+  // 实时时钟
+  function updateClock() {
+    const now = new Date();
+    const weekdays = ['日','一','二','三','四','五','六'];
+    const str = now.getFullYear() + ' 年 ' +
+      (now.getMonth()+1).toString().padStart(2,'0') + ' 月 ' +
+      now.getDate().toString().padStart(2,'0') + ' 日  ' +
+      '星期' + weekdays[now.getDay()] + '  ' +
+      now.getHours().toString().padStart(2,'0') + ':' +
+      now.getMinutes().toString().padStart(2,'0') + ':' +
+      now.getSeconds().toString().padStart(2,'0');
+    document.getElementById('datetime').textContent = str;
+  }
+  updateClock();
+  setInterval(updateClock, 1000);
+
+  // 统计数字
+  const startDate = localStorage.getItem('ygnz_start') || (() => {
+    const d = new Date().toISOString().split('T')[0];
+    localStorage.setItem('ygnz_start', d);
+    return d;
+  })();
+  const days = Math.max(1, Math.ceil((Date.now() - new Date(startDate)) / 86400000));
+  document.getElementById('stat-days').textContent = days;
+
+  const diaries = JSON.parse(localStorage.getItem('ygnz_diaries') || '[]');
+  document.getElementById('stat-diaries').textContent = diaries.length;
+
+  const songs = JSON.parse(localStorage.getItem('ygnz_songs') || '[]');
+  document.getElementById('stat-songs').textContent = songs.length;
+
+  // ===== 背景音乐播放器 =====
+  // 支持两种方式：1. 从 localStorage 读取本地上传的音乐 2. 默认示例曲目（维基媒体公共域音乐）
+  const seasonConfig = {
+    spring: { icon: '🌸', name: '春日', storageKey: 'ygnz_music_spring' },
+    summer: { icon: '🌻', name: '夏日', storageKey: 'ygnz_music_summer' },
+    autumn: { icon: '🍂', name: '秋日', storageKey: 'ygnz_music_autumn' },
+    winter: { icon: '❄️', name: '冬日', storageKey: 'ygnz_music_winter' }
+  };
+
+  // 从 localStorage 加载用户上传的音乐，或返回空列表
+  function getSeasonTracks(season) {
+    try {
+      const saved = localStorage.getItem(seasonConfig[season].storageKey);
+      return saved ? JSON.parse(saved) : [];
+    } catch(e) { return []; }
+  }
+
+  // 保存曲目到 localStorage
+  function saveSeasonTracks(season, tracks) {
+    localStorage.setItem(seasonConfig[season].storageKey, JSON.stringify(tracks));
+  }
+
+  const seasonMusic = {
+    spring: { icon: '🌸', name: '春日', tracks: getSeasonTracks('spring') },
+    summer: { icon: '🌻', name: '夏日', tracks: getSeasonTracks('summer') },
+    autumn: { icon: '🍂', name: '秋日', tracks: getSeasonTracks('autumn') },
+    winter: { icon: '❄️', name: '冬日', tracks: getSeasonTracks('winter') }
+  };
+
+  // 根据当前月份自动选择季节
+  function getAutoSeason() {
+    const m = new Date().getMonth() + 1;
+    if (m >= 3 && m <= 5) return 'spring';
+    if (m >= 6 && m <= 8) return 'summer';
+    if (m >= 9 && m <= 11) return 'autumn';
+    return 'winter';
+  }
+
+  let currentSeason = localStorage.getItem('ygnz_music_season') || getAutoSeason();
+  let currentTrackIdx = 0;
+  let isPlaying = false;
+  const audio = document.getElementById('bg-audio');
+  audio.volume = 0.4;
+
+  function renderTrackList() {
+    const tracks = seasonMusic[currentSeason].tracks;
+    const el = document.getElementById('track-list');
+    if (!el) return;
+    if (tracks.length === 0) {
+      el.innerHTML = '<div style="font-size:11px;color:var(--text-light);text-align:center;padding:4px 0;">暂无曲目，请上传音乐文件 🎵</div>';
+      return;
+    }
+    el.innerHTML = tracks.map((t, i) => `
+      <div style="display:flex;align-items:center;gap:6px;padding:3px 0;font-size:11px;cursor:pointer;" onclick="jumpTrack(${i})">
+        <span style="color:${i===currentTrackIdx?'var(--lavender-600)':'var(--text-light)'};">${i===currentTrackIdx?'▶':'○'}</span>
+        <span style="flex:1;color:${i===currentTrackIdx?'var(--lavender-600)':'var(--text-mid)'};overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${t.name}</span>
+        <span style="color:#f87171;cursor:pointer;" onclick="event.stopPropagation();deleteTrack(${i})" title="删除">✕</span>
+      </div>`).join('');
+  }
+
+  function jumpTrack(idx) {
+    currentTrackIdx = idx;
+    loadTrack(currentSeason, idx);
+    if (!isPlaying) togglePlay();
+  }
+
+  function deleteTrack(idx) {
+    seasonMusic[currentSeason].tracks.splice(idx, 1);
+    saveSeasonTracks(currentSeason, seasonMusic[currentSeason].tracks);
+    if (currentTrackIdx >= seasonMusic[currentSeason].tracks.length) currentTrackIdx = 0;
+    if (seasonMusic[currentSeason].tracks.length === 0) {
+      audio.pause(); audio.src = '';
+      isPlaying = false;
+      document.getElementById('play-pause-btn').textContent = '▶';
+      document.getElementById('track-name').textContent = '🎵 请上传音乐文件';
+    } else {
+      loadTrack(currentSeason, currentTrackIdx);
+    }
+    renderTrackList();
+  }
+
+  function uploadMusicFiles(input) {
+    const files = Array.from(input.files);
+    if (!files.length) return;
+    let loaded = 0;
+    files.forEach(file => {
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const track = { name: file.name.replace(/\.[^.]+$/, ''), url: e.target.result };
+        seasonMusic[currentSeason].tracks.push(track);
+        loaded++;
+        if (loaded === files.length) {
+          saveSeasonTracks(currentSeason, seasonMusic[currentSeason].tracks);
+          renderTrackList();
+          // 如果之前没有曲目，自动加载第一首
+          if (seasonMusic[currentSeason].tracks.length === files.length) {
+            loadTrack(currentSeason, 0);
+          }
+        }
+      };
+      reader.readAsDataURL(file);
+    });
+    input.value = '';
+  }
+
+  function loadTrack(season, idx) {
+    const data = seasonMusic[season];
+    currentSeason = season;
+    currentTrackIdx = idx;
+    const tracks = data.tracks;
+    if (tracks.length === 0) {
+      document.getElementById('track-name').textContent = '🎵 请上传音乐文件';
+      document.getElementById('season-icon').textContent = data.icon;
+      document.getElementById('season-name').textContent = data.name;
+      document.querySelectorAll('.ss-btn').forEach(b => b.classList.toggle('active', b.dataset.season === season));
+      renderTrackList();
+      return;
+    }
+    const track = tracks[idx] || tracks[0];
+    audio.src = track.url;
+    document.getElementById('track-name').textContent = '🎵 ' + track.name;
+    document.getElementById('season-icon').textContent = data.icon;
+    document.getElementById('season-name').textContent = data.name;
+    document.querySelectorAll('.ss-btn').forEach(b => b.classList.toggle('active', b.dataset.season === season));
+    renderTrackList();
+    if (isPlaying) audio.play().catch(() => {});
+  }
+
+  function togglePlay() {
+    const tracks = seasonMusic[currentSeason].tracks;
+    if (tracks.length === 0) {
+      alert('请先点击「选择音乐文件」上传您喜欢的纯音乐 🎵');
+      return;
+    }
+    if (isPlaying) {
+      audio.pause();
+      isPlaying = false;
+      document.getElementById('play-pause-btn').textContent = '▶';
+    } else {
+      if (!audio.src || audio.src === window.location.href) loadTrack(currentSeason, currentTrackIdx);
+      audio.play().catch(err => {
+        console.warn('播放失败:', err);
+        alert('音频播放失败，请检查文件格式 🎵');
+      });
+      isPlaying = true;
+      document.getElementById('play-pause-btn').textContent = '⏸';
+    }
+  }
+
+  function nextTrack() {
+    const tracks = seasonMusic[currentSeason].tracks;
+    if (!tracks.length) return;
+    currentTrackIdx = (currentTrackIdx + 1) % tracks.length;
+    loadTrack(currentSeason, currentTrackIdx);
+    if (isPlaying) audio.play().catch(() => {});
+  }
+
+  function prevTrack() {
+    const tracks = seasonMusic[currentSeason].tracks;
+    if (!tracks.length) return;
+    currentTrackIdx = (currentTrackIdx - 1 + tracks.length) % tracks.length;
+    loadTrack(currentSeason, currentTrackIdx);
+    if (isPlaying) audio.play().catch(() => {});
+  }
+
+  function switchSeason(season) {
+    localStorage.setItem('ygnz_music_season', season);
+    const wasPlaying = isPlaying;
+    if (isPlaying) { audio.pause(); isPlaying = false; }
+    loadTrack(season, 0);
+    if (wasPlaying && seasonMusic[season].tracks.length > 0) {
+      audio.play().catch(() => {});
+      isPlaying = true;
+      document.getElementById('play-pause-btn').textContent = '⏸';
+    } else {
+      document.getElementById('play-pause-btn').textContent = '▶';
+    }
+  }
+
+  function setVolume(v) {
+    audio.volume = v / 100;
+  }
+
+  function toggleMusicPanel() {
+    const panel = document.getElementById('music-panel');
+    panel.classList.toggle('open');
+    if (panel.classList.contains('open')) renderTrackList();
+  }
+
+  // 曲目自动切换下一首
+  audio.addEventListener('ended', () => {
+    const tracks = seasonMusic[currentSeason].tracks;
+    if (tracks.length > 1) nextTrack();
+  });
+
+  // 初始化
+  loadTrack(currentSeason, 0);
+  isPlaying = false;
+
+</script>
+
+</body>
+</html>

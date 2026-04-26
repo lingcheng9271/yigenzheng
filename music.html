@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>歌声小天地 🎵 - 一根针的日常存档</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="shared.js"></script>
+  <style>
+    .tabs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      padding: 8px 20px;
+      border-radius: 20px;
+      border: 2px solid var(--lavender-200);
+      background: rgba(255,255,255,0.7);
+      color: var(--text-mid);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.2s;
+    }
+    .tab-btn.active, .tab-btn:hover {
+      background: var(--lavender-200);
+      border-color: var(--lavender-400);
+      color: var(--lavender-600);
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; animation: fadeIn 0.4s ease; }
+
+    .songs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 16px;
+    }
+
+    .mood-tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 10px;
+      font-size: 10px;
+      background: var(--lavender-100);
+      border: 1px solid var(--lavender-200);
+      color: var(--lavender-600);
+    }
+
+    .singing-card {
+      background: linear-gradient(135deg, rgba(255,255,255,0.9), rgba(243,232,255,0.7));
+      border: 2px solid var(--lavender-200);
+      border-radius: 18px;
+      padding: 18px;
+      transition: all 0.25s;
+    }
+    .singing-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 24px var(--shadow-lav);
+    }
+
+    .note-float {
+      position: fixed;
+      pointer-events: none;
+      font-size: 20px;
+      opacity: 0;
+      animation: noteFloat 3s ease-out forwards;
+      z-index: 999;
+    }
+    @keyframes noteFloat {
+      0%   { opacity: 0.8; transform: translateY(0) scale(1); }
+      100% { opacity: 0; transform: translateY(-80px) scale(0.5); }
+    }
+
+    .rating-stars {
+      display: flex;
+      gap: 4px;
+      cursor: pointer;
+      font-size: 20px;
+    }
+    .rating-stars span { transition: transform 0.15s; }
+    .rating-stars span:hover { transform: scale(1.3); }
+
+    .mood-selector {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 8px 0;
+    }
+    .mood-opt {
+      padding: 4px 12px;
+      border-radius: 14px;
+      border: 1.5px solid var(--lavender-200);
+      background: rgba(255,255,255,0.7);
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.15s;
+      color: var(--text-mid);
+    }
+    .mood-opt.selected, .mood-opt:hover {
+      background: var(--lavender-200);
+      border-color: var(--lavender-400);
+      color: var(--lavender-600);
+    }
+  </style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a href="index.html" class="site-logo">
+      <span class="logo-emoji">🪡</span>
+      <div>
+        <span class="logo-text">一根针的日常存档</span>
+        <span class="logo-sub">✿ 记录每一天的小美好 ✿</span>
+      </div>
+    </a>
+    <nav class="site-nav">
+      <a href="index.html">🏠 主页</a>
+      <a href="music.html" class="active">🎵 歌声</a>
+      <a href="gallery.html">🎨 作品</a>
+      <a href="sport.html">💪 运动</a>
+      <a href="diary.html">📔 日记</a>
+      <a href="collection.html">⭐ 收藏</a>
+      <a href="study.html">📚 学习</a>
+    </nav>
+  </div>
+</header>
+
+<div class="page-hero">
+  <span class="hero-deco">🎵</span>
+  <h1>歌声小天地</h1>
+  <p class="hero-sub">♪ 用歌声丈量每一个闪闪发光的瞬间 ♪</p>
+  <div class="flower-row">🌿 ✿ 💜 ✿ 🎶 ✿ 💜 ✿ 🌿</div>
+</div>
+
+<div class="main-content">
+
+  <!-- 快速统计 -->
+  <div class="grid-3" style="margin-bottom: 24px;">
+    <div class="stat-box">
+      <span class="stat-num" id="cnt-songs">0</span>
+      <div class="stat-label">🎵 歌曲收藏</div>
+    </div>
+    <div class="stat-box">
+      <span class="stat-num" id="cnt-sing">0</span>
+      <div class="stat-label">🎤 演唱记录</div>
+    </div>
+    <div class="stat-box">
+      <span class="stat-num" id="cnt-days">0</span>
+      <div class="stat-label">📅 唱歌天数</div>
+    </div>
+  </div>
+
+  <!-- Tab 区 -->
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="favorite">⭐ 喜欢的歌</button>
+    <button class="tab-btn" data-tab="singing">🎤 演唱记录</button>
+  </div>
+
+  <!-- ============ 喜欢的歌 ============ -->
+  <div class="tab-panel active" id="tab-favorite">
+
+    <div class="card" style="margin-bottom: 20px;">
+      <div class="card-title">💜 添加喜欢的歌曲</div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label>歌曲名称 🎵</label>
+          <input type="text" id="song-name" placeholder="例：七里香" />
+        </div>
+        <div class="form-group">
+          <label>歌手 / 演唱者</label>
+          <input type="text" id="song-artist" placeholder="例：周杰伦" />
+        </div>
+        <div class="form-group">
+          <label>歌曲链接（可选）</label>
+          <input type="url" id="song-url" placeholder="网易云 / 酷狗 链接" />
+        </div>
+        <div class="form-group">
+          <label>风格 / 类型</label>
+          <input type="text" id="song-genre" placeholder="例：日系、治愈、流行" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label>喜欢的理由 💬</label>
+        <textarea id="song-reason" placeholder="写下为什么喜欢这首歌~" rows="3"></textarea>
+      </div>
+      <div class="form-group">
+        <label>喜欢指数</label>
+        <div class="rating-stars" id="song-rating">
+          <span data-v="1">⭐</span><span data-v="2">⭐</span>
+          <span data-v="3">⭐</span><span data-v="4">⭐</span><span data-v="5">⭐</span>
+        </div>
+      </div>
+      <div id="song-perm-area"></div>
+      <div id="song-video-area"></div>
+      <div id="song-doc-area"></div>
+      <button class="btn btn-primary" onclick="addSong()">✿ 加入收藏！</button>
+    </div>
+
+    <div class="songs-grid" id="songs-list">
+      <div class="empty-state">
+        <span class="empty-emoji">🎵</span>
+        <p>还没有收藏歌曲哦～<br/>快把喜欢的歌加进来吧！</p>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ============ 演唱记录 ============ -->
+  <div class="tab-panel" id="tab-singing">
+
+    <div class="card" style="margin-bottom: 20px;">
+      <div class="card-title">🎤 记录一次演唱</div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label>演唱的歌曲</label>
+          <input type="text" id="sing-song" placeholder="唱了什么歌呢？" />
+        </div>
+        <div class="form-group">
+          <label>日期</label>
+          <input type="date" id="sing-date" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label>当时的心情</label>
+        <div class="mood-selector" id="mood-selector">
+          <span class="mood-opt" data-mood="开心">😊 开心</span>
+          <span class="mood-opt" data-mood="伤感">😢 伤感</span>
+          <span class="mood-opt" data-mood="激情">🔥 激情</span>
+          <span class="mood-opt" data-mood="治愈">🌿 治愈</span>
+          <span class="mood-opt" data-mood="温柔">💜 温柔</span>
+          <span class="mood-opt" data-mood="思念">🌙 思念</span>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>自我评价 / 备注</label>
+        <textarea id="sing-note" placeholder="今天唱得怎么样？有什么感受？" rows="3"></textarea>
+      </div>
+      <div class="form-group">
+        <label>发挥指数</label>
+        <div class="rating-stars" id="sing-rating">
+          <span data-v="1">⭐</span><span data-v="2">⭐</span>
+          <span data-v="3">⭐</span><span data-v="4">⭐</span><span data-v="5">⭐</span>
+        </div>
+      </div>
+      <div id="sing-perm-area"></div>
+      <div id="sing-video-area"></div>
+      <div id="sing-doc-area"></div>
+      <button class="btn btn-primary" onclick="addSinging()">✿ 记录下来！</button>
+    </div>
+
+    <ul class="record-list" id="singing-list">
+      <div class="empty-state">
+        <span class="empty-emoji">🎤</span>
+        <p>还没有演唱记录哦～<br/>记录你唱歌的每一刻！</p>
+      </div>
+    </ul>
+
+  </div>
+
+  <div class="chiikawa-bar">
+    <span>🎵</span><span>💜</span><span>🎶</span><span>💜</span><span>🎤</span>
+    <span>💜</span><span>🐭</span><span>💜</span><span>🎵</span><span>💜</span>
+    <span>🌿</span><span>💜</span><span>✿</span>
+  </div>
+
+</div>
+
+<footer class="site-footer">
+  <span class="footer-deco">💜🌿🐭💜🌿🐻💜🌿🐇💜</span>
+  <p>一根针的日常存档 ✿ 歌声小天地</p>
+</footer>
+
+<script>
+// ===== 全局评分变量 =====
+let songRating = 5, singRating = 5;
+
+// 初始化评分组件
+function initRating(id, setFn) {
+  const el = document.getElementById(id);
+  el.querySelectorAll('span').forEach(s => {
+    s.addEventListener('mouseover', () => {
+      const v = +s.dataset.v;
+      el.querySelectorAll('span').forEach((x, i) => {
+        x.textContent = i < v ? '⭐' : '☆';
+      });
+    });
+    s.addEventListener('mouseout', () => refreshRating(el, setFn === 's' ? songRating : singRating));
+    s.addEventListener('click', () => {
+      const v = +s.dataset.v;
+      if (setFn === 's') songRating = v;
+      else singRating = v;
+      refreshRating(el, v);
+    });
+  });
+}
+
+function refreshRating(el, v) {
+  el.querySelectorAll('span').forEach((x, i) => {
+    x.textContent = i < v ? '⭐' : '☆';
+  });
+}
+
+initRating('song-rating', 's');
+initRating('sing-rating', 'p');
+
+// 心情选择
+let selectedMood = '';
+document.querySelectorAll('.mood-opt').forEach(el => {
+  el.addEventListener('click', () => {
+    document.querySelectorAll('.mood-opt').forEach(x => x.classList.remove('selected'));
+    el.classList.add('selected');
+    selectedMood = el.dataset.mood;
+  });
+});
+
+// ===== 日期默认今天 =====
+document.getElementById('sing-date').value = new Date().toISOString().split('T')[0];
+
+// ===== 喜欢的歌 =====
+function loadSongs() {
+  const songs = JSON.parse(localStorage.getItem('ygnz_songs') || '[]');
+  document.getElementById('cnt-songs').textContent = songs.length;
+  const container = document.getElementById('songs-list');
+  if (!songs.length) {
+    container.innerHTML = `<div class="empty-state"><span class="empty-emoji">🎵</span><p>还没有收藏歌曲哦～<br/>快把喜欢的歌加进来吧！</p></div>`;
+    return;
+  }
+  container.innerHTML = songs.map((s, i) => `
+    <div class="song-card">
+      <div class="song-cover">${s.rating >= 5 ? '💜' : s.rating >= 3 ? '🎵' : '🎶'}</div>
+      <div style="flex:1;">
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px;">
+          <span style="font-weight:700;color:var(--lavender-600);font-size:15px;">${s.name}</span>
+          <span class="perm-badge ${s.perm==='private'?'private':'public'}">${s.perm==='private'?'🔒 仅自己':'🌍 公开'}</span>
+        </div>
+        <div style="font-size:12px;color:var(--text-light);margin:4px 0;">${s.artist || '未知歌手'} ${s.genre ? '<span class="tag">' + s.genre + '</span>' : ''}</div>
+        <div class="star-display" style="font-size:13px;">${'⭐'.repeat(s.rating)}${'☆'.repeat(5-s.rating)}</div>
+        ${s.reason ? `<div style="font-size:12px;color:var(--text-mid);margin-top:6px;">${s.reason}</div>` : ''}
+        ${s.url ? `<a href="${s.url}" target="_blank" style="font-size:11px;color:var(--lavender-500);text-decoration:none;display:block;margin-top:4px;">🔗 去听这首歌</a>` : ''}
+        ${(s.videos&&s.videos.length)||(s.docs&&s.docs.length) ? `<div class="attachment-row">
+          ${(s.videos||[]).map(v=>`<span class="attach-chip" onclick="playMedia(this,'video')" data-src="${v.dataUrl}">🎬 ${v.name}</span>`).join('')}
+          ${(s.docs||[]).map(d=>`<a class="attach-chip" href="${d.dataUrl}" download="${d.name}">📄 ${d.name}</a>`).join('')}
+        </div>` : ''}
+        <div style="font-size:10px;color:var(--text-light);margin-top:4px;">收藏于 ${s.date}</div>
+      </div>
+      <button class="item-del" onclick="deleteSong(${i})" title="删除">✕</button>
+    </div>
+  `).join('');
+}
+
+function addSong() {
+  const name = document.getElementById('song-name').value.trim();
+  if (!name) { alert('请输入歌曲名称～'); return; }
+  const songs = JSON.parse(localStorage.getItem('ygnz_songs') || '[]');
+  songs.unshift({
+    name,
+    artist: document.getElementById('song-artist').value.trim(),
+    url: document.getElementById('song-url').value.trim(),
+    genre: document.getElementById('song-genre').value.trim(),
+    reason: document.getElementById('song-reason').value.trim(),
+    rating: songRating,
+    perm: getPermValue('song-perm'),
+    videos: getUploadedFiles('song-video').map(f => ({name:f.name,size:f.size,dataUrl:f.dataUrl})),
+    docs: getUploadedFiles('song-doc').map(f => ({name:f.name,size:f.size,dataUrl:f.dataUrl})),
+    date: new Date().toLocaleDateString('zh-CN')
+  });
+  localStorage.setItem('ygnz_songs', JSON.stringify(songs));
+  loadSongs();
+  floatNote();
+  document.getElementById('song-name').value = '';
+  document.getElementById('song-artist').value = '';
+  document.getElementById('song-url').value = '';
+  document.getElementById('song-genre').value = '';
+  document.getElementById('song-reason').value = '';
+  songRating = 5;
+  refreshRating(document.getElementById('song-rating'), 5);
+}
+
+function deleteSong(i) {
+  const songs = JSON.parse(localStorage.getItem('ygnz_songs') || '[]');
+  songs.splice(i, 1);
+  localStorage.setItem('ygnz_songs', JSON.stringify(songs));
+  loadSongs();
+}
+
+// ===== 演唱记录 =====
+function loadSingings() {
+  const list = JSON.parse(localStorage.getItem('ygnz_singings') || '[]');
+  document.getElementById('cnt-sing').textContent = list.length;
+  const days = new Set(list.map(x => x.date)).size;
+  document.getElementById('cnt-days').textContent = days;
+  const container = document.getElementById('singing-list');
+  if (!list.length) {
+    container.innerHTML = `<div class="empty-state"><span class="empty-emoji">🎤</span><p>还没有演唱记录哦～</p></div>`;
+    return;
+  }
+  container.innerHTML = list.map((s, i) => `
+    <li class="record-item">
+      <span class="item-icon">🎤</span>
+      <div class="item-body">
+        <div class="item-title">🎵 ${s.song} <span class="date-badge">${s.date}</span>
+          <span class="perm-badge ${s.perm==='private'?'private':'public'}" style="margin-left:4px;">${s.perm==='private'?'🔒 仅自己':'🌍 公开'}</span>
+        </div>
+        <div class="star-display">${'⭐'.repeat(s.rating)}${'☆'.repeat(5-s.rating)}</div>
+        ${s.mood ? `<span class="tag">💜 ${s.mood}</span>` : ''}
+        ${s.note ? `<div class="item-content">${s.note}</div>` : ''}
+        ${(s.videos&&s.videos.length)||(s.docs&&s.docs.length) ? `<div class="attachment-row">
+          ${(s.videos||[]).map(v=>`<span class="attach-chip" onclick="playMedia(this,'video')" data-src="${v.dataUrl}">🎬 ${v.name}</span>`).join('')}
+          ${(s.docs||[]).map(d=>`<a class="attach-chip" href="${d.dataUrl}" download="${d.name}">📄 ${d.name}</a>`).join('')}
+        </div>` : ''}
+      </div>
+      <button class="item-del" onclick="deleteSinging(${i})">✕</button>
+    </li>
+  `).join('');
+}
+
+function addSinging() {
+  const song = document.getElementById('sing-song').value.trim();
+  if (!song) { alert('请输入演唱的歌曲～'); return; }
+  const list = JSON.parse(localStorage.getItem('ygnz_singings') || '[]');
+  list.unshift({
+    song,
+    date: document.getElementById('sing-date').value || new Date().toISOString().split('T')[0],
+    mood: selectedMood,
+    note: document.getElementById('sing-note').value.trim(),
+    rating: singRating,
+    perm: getPermValue('sing-perm'),
+    videos: getUploadedFiles('sing-video').map(f => ({name:f.name,size:f.size,dataUrl:f.dataUrl})),
+    docs: getUploadedFiles('sing-doc').map(f => ({name:f.name,size:f.size,dataUrl:f.dataUrl}))
+  });
+  localStorage.setItem('ygnz_singings', JSON.stringify(list));
+  loadSingings();
+  floatNote();
+  document.getElementById('sing-song').value = '';
+  document.getElementById('sing-note').value = '';
+  selectedMood = '';
+  document.querySelectorAll('.mood-opt').forEach(x => x.classList.remove('selected'));
+  singRating = 5;
+  refreshRating(document.getElementById('sing-rating'), 5);
+}
+
+function deleteSinging(i) {
+  const list = JSON.parse(localStorage.getItem('ygnz_singings') || '[]');
+  list.splice(i, 1);
+  localStorage.setItem('ygnz_singings', JSON.stringify(list));
+  loadSingings();
+}
+
+// 音符漂浮动画
+function floatNote() {
+  const notes = ['🎵','🎶','💜','✨','⭐'];
+  const el = document.createElement('div');
+  el.className = 'note-float';
+  el.textContent = notes[Math.floor(Math.random() * notes.length)];
+  el.style.left = (Math.random() * 60 + 20) + '%';
+  el.style.top = '60%';
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 3000);
+}
+
+// Tab 切换
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+  });
+});
+
+// 媒体预览弹窗
+function playMedia(chip, type) {
+  const src = chip.dataset.src;
+  if (!src) return;
+  const overlay = document.createElement('div');
+  overlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:10000;display:flex;align-items:center;justify-content:center;';
+  const inner = document.createElement('div');
+  inner.style.cssText = 'background:#fff;border-radius:16px;padding:16px;max-width:90vw;max-height:90vh;position:relative;';
+  inner.innerHTML = type==='video'
+    ? `<video src="${src}" controls autoplay style="max-width:80vw;max-height:70vh;border-radius:10px;"></video>`
+    : `<iframe src="${src}" style="width:80vw;height:70vh;border:none;border-radius:10px;"></iframe>`;
+  const closeBtn = document.createElement('button');
+  closeBtn.textContent = '✕';
+  closeBtn.style.cssText = 'position:absolute;top:-14px;right:-14px;width:28px;height:28px;border-radius:50%;border:none;background:#a855f7;color:#fff;cursor:pointer;font-size:14px;';
+  closeBtn.onclick = () => overlay.remove();
+  inner.appendChild(closeBtn);
+  overlay.appendChild(inner);
+  overlay.onclick = e => { if(e.target===overlay) overlay.remove(); };
+  document.body.appendChild(overlay);
+}
+
+// 初始化权限和上传组件
+document.getElementById('song-perm-area').innerHTML  = renderPermSelect('song-perm');
+document.getElementById('song-video-area').innerHTML = renderFileUpload('song-video', '上传相关视频（可选）', 'video/*,.mp4,.mov', '🎬');
+document.getElementById('song-doc-area').innerHTML   = renderFileUpload('song-doc', '上传相关文档（可选）', '.pdf,.doc,.docx,.txt,.ppt,.pptx', '📄');
+document.getElementById('sing-perm-area').innerHTML  = renderPermSelect('sing-perm');
+document.getElementById('sing-video-area').innerHTML = renderFileUpload('sing-video', '上传演唱视频（可选）', 'video/*,.mp4,.mov', '🎬');
+document.getElementById('sing-doc-area').innerHTML   = renderFileUpload('sing-doc', '上传相关文档（可选）', '.pdf,.doc,.docx,.txt', '📄');
+</script>
+
+</body>
+</html>

@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>美好收藏夹 ⭐ - 一根针的日常存档</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="shared.js"></script>
+  <style>
+    .fav-type-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 22px;
+    }
+    .fav-tab {
+      padding: 6px 16px;
+      border-radius: 20px;
+      border: 2px solid var(--lavender-200);
+      background: rgba(255,255,255,0.7);
+      color: var(--text-mid);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.2s;
+    }
+    .fav-tab.active, .fav-tab:hover {
+      background: var(--lavender-200);
+      border-color: var(--lavender-400);
+      color: var(--lavender-600);
+    }
+
+    .fav-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 16px;
+    }
+
+    .fav-item-card {
+      background: rgba(255,255,255,0.88);
+      border: 2px solid var(--lavender-200);
+      border-radius: 18px;
+      padding: 18px;
+      transition: all 0.25s;
+      animation: fadeIn 0.4s ease;
+      position: relative;
+    }
+    .fav-item-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 10px 28px var(--shadow-lav);
+      border-color: var(--lavender-300);
+    }
+
+    .fav-item-card .fav-type-label {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 8px;
+      background: var(--lavender-100);
+      color: var(--lavender-600);
+      letter-spacing: 1px;
+      display: inline-block;
+      margin-bottom: 8px;
+    }
+    .fav-item-card .fav-emoji-big {
+      font-size: 36px;
+      display: block;
+      margin-bottom: 8px;
+    }
+    .fav-item-card .fav-title {
+      font-weight: 700;
+      color: var(--lavender-600);
+      font-size: 14px;
+      margin-bottom: 6px;
+    }
+    .fav-item-card .fav-note {
+      font-size: 12px;
+      color: var(--text-mid);
+      line-height: 1.6;
+      margin-bottom: 8px;
+    }
+    .fav-item-card .fav-date {
+      font-size: 10px;
+      color: var(--text-light);
+    }
+    .fav-item-card .fav-del {
+      position: absolute;
+      top: 10px; right: 12px;
+      background: none;
+      border: none;
+      color: var(--lavender-200);
+      cursor: pointer;
+      font-size: 15px;
+      transition: color 0.2s;
+    }
+    .fav-item-card .fav-del:hover { color: #e879f9; }
+
+    /* 类型选择 grid */
+    .cat-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin: 8px 0;
+    }
+    @media (max-width: 500px) { .cat-grid { grid-template-columns: repeat(3, 1fr); } }
+    .cat-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      padding: 10px;
+      border-radius: 12px;
+      border: 2px solid var(--lavender-200);
+      background: rgba(255,255,255,0.8);
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.2s;
+    }
+    .cat-btn:hover, .cat-btn.sel {
+      background: var(--lavender-200);
+      border-color: var(--lavender-400);
+      transform: translateY(-1px);
+    }
+    .cat-btn .ci { font-size: 22px; }
+    .cat-btn .cn { font-size: 10px; color: var(--text-mid); font-weight: 600; }
+
+    /* 计数 */
+    .count-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+    .count-badge {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 14px;
+      border-radius: 20px;
+      background: var(--lavender-100);
+      border: 1.5px solid var(--lavender-200);
+      font-size: 12px;
+      color: var(--lavender-600);
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a href="index.html" class="site-logo">
+      <span class="logo-emoji">🪡</span>
+      <div>
+        <span class="logo-text">一根针的日常存档</span>
+        <span class="logo-sub">✿ 记录每一天的小美好 ✿</span>
+      </div>
+    </a>
+    <nav class="site-nav">
+      <a href="index.html">🏠 主页</a>
+      <a href="music.html">🎵 歌声</a>
+      <a href="gallery.html">🎨 作品</a>
+      <a href="sport.html">💪 运动</a>
+      <a href="diary.html">📔 日记</a>
+      <a href="collection.html" class="active">⭐ 收藏</a>
+      <a href="study.html">📚 学习</a>
+    </nav>
+  </div>
+</header>
+
+<div class="page-hero">
+  <span class="hero-deco">⭐</span>
+  <h1>美好收藏夹</h1>
+  <p class="hero-sub">💜 把一切喜欢的都装进这里 🌿</p>
+  <div class="flower-row">🌿 ✿ 💜 ✿ ⭐ ✿ 💜 ✿ 🌿</div>
+</div>
+
+<div class="main-content">
+
+  <!-- 计数条 -->
+  <div class="count-badges" id="count-badges">
+    <span class="count-badge">⭐ 全部 <span id="cnt-all-fav">0</span></span>
+  </div>
+
+  <!-- 添加表单 -->
+  <div class="card" style="margin-bottom: 24px;">
+    <div class="card-title">✨ 添加一样美好的事物</div>
+
+    <div class="form-group">
+      <label>类型</label>
+      <div class="cat-grid">
+        <button class="cat-btn sel" data-cat="歌曲" data-emoji="🎵" onclick="selectCat(this)">
+          <span class="ci">🎵</span><span class="cn">歌曲</span>
+        </button>
+        <button class="cat-btn" data-cat="影视" data-emoji="🎬" onclick="selectCat(this)">
+          <span class="ci">🎬</span><span class="cn">影视</span>
+        </button>
+        <button class="cat-btn" data-cat="书籍" data-emoji="📖" onclick="selectCat(this)">
+          <span class="ci">📖</span><span class="cn">书籍</span>
+        </button>
+        <button class="cat-btn" data-cat="美食" data-emoji="🍜" onclick="selectCat(this)">
+          <span class="ci">🍜</span><span class="cn">美食</span>
+        </button>
+        <button class="cat-btn" data-cat="好物" data-emoji="🛍" onclick="selectCat(this)">
+          <span class="ci">🛍</span><span class="cn">好物</span>
+        </button>
+        <button class="cat-btn" data-cat="网站" data-emoji="🌐" onclick="selectCat(this)">
+          <span class="ci">🌐</span><span class="cn">网站</span>
+        </button>
+        <button class="cat-btn" data-cat="想法" data-emoji="💡" onclick="selectCat(this)">
+          <span class="ci">💡</span><span class="cn">想法</span>
+        </button>
+        <button class="cat-btn" data-cat="其他" data-emoji="🌟" onclick="selectCat(this)">
+          <span class="ci">🌟</span><span class="cn">其他</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="form-group">
+        <label>名称 / 标题</label>
+        <input type="text" id="fav-title" placeholder="叫什么名字？" />
+      </div>
+      <div class="form-group">
+        <label>链接（可选）</label>
+        <input type="url" id="fav-url" placeholder="https://..." />
+      </div>
+    </div>
+    <div class="form-group">
+      <label>为什么喜欢？💬</label>
+      <textarea id="fav-note" placeholder="写下喜欢它的理由，或者描述一下吧～" rows="3"></textarea>
+    </div>
+    <div id="fav-perm-area"></div>
+    <div id="fav-video-area"></div>
+    <div id="fav-doc-area"></div>
+    <button class="btn btn-primary" onclick="addFav()">💜 收藏！</button>
+  </div>
+
+  <!-- 分类 Tab -->
+  <div class="fav-type-tabs">
+    <button class="fav-tab active" data-f="all" onclick="filterFav('all', this)">🌟 全部</button>
+    <button class="fav-tab" data-f="歌曲" onclick="filterFav('歌曲', this)">🎵 歌曲</button>
+    <button class="fav-tab" data-f="影视" onclick="filterFav('影视', this)">🎬 影视</button>
+    <button class="fav-tab" data-f="书籍" onclick="filterFav('书籍', this)">📖 书籍</button>
+    <button class="fav-tab" data-f="美食" onclick="filterFav('美食', this)">🍜 美食</button>
+    <button class="fav-tab" data-f="好物" onclick="filterFav('好物', this)">🛍 好物</button>
+    <button class="fav-tab" data-f="网站" onclick="filterFav('网站', this)">🌐 网站</button>
+    <button class="fav-tab" data-f="想法" onclick="filterFav('想法', this)">💡 想法</button>
+    <button class="fav-tab" data-f="其他" onclick="filterFav('其他', this)">🌟 其他</button>
+  </div>
+
+  <!-- 展示区 -->
+  <div class="fav-grid" id="fav-grid">
+    <div class="empty-state" style="grid-column:1/-1;">
+      <span class="empty-emoji">⭐</span>
+      <p>收藏夹还是空的哦～<br/>把喜欢的都装进来吧！</p>
+    </div>
+  </div>
+
+  <div class="chiikawa-bar" style="margin-top:32px;">
+    <span>⭐</span><span>💜</span><span>🌟</span><span>💜</span><span>💎</span>
+    <span>💜</span><span>🐭</span><span>💜</span><span>⭐</span><span>💜</span>
+    <span>🌿</span><span>💜</span><span>✿</span>
+  </div>
+
+</div>
+
+<footer class="site-footer">
+  <span class="footer-deco">💜🌿🐭💜🌿🐻💜🌿🐇💜</span>
+  <p>一根针的日常存档 ✿ 美好收藏夹</p>
+</footer>
+
+<script>
+let selCat = '歌曲', selEmoji = '🎵';
+let currentFilter = 'all';
+
+function selectCat(btn) {
+  document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('sel'));
+  btn.classList.add('sel');
+  selCat = btn.dataset.cat;
+  selEmoji = btn.dataset.emoji;
+}
+
+function addFav() {
+  const title = document.getElementById('fav-title').value.trim();
+  if (!title) { alert('请填写名称～'); return; }
+  const favs = JSON.parse(localStorage.getItem('ygnz_favs') || '[]');
+  favs.unshift({
+    id: Date.now(),
+    cat: selCat,
+    emoji: selEmoji,
+    title,
+    url: document.getElementById('fav-url').value.trim(),
+    note: document.getElementById('fav-note').value.trim(),
+    date: new Date().toLocaleDateString('zh-CN'),
+    perm: getPermValue('fav-perm'),
+    videos: getUploadedFiles('fav-video').map(f=>({name:f.name,size:f.size,dataUrl:f.dataUrl})),
+    docs: getUploadedFiles('fav-doc').map(f=>({name:f.name,size:f.size,dataUrl:f.dataUrl}))
+  });
+  localStorage.setItem('ygnz_favs', JSON.stringify(favs));
+  loadFavs();
+  document.getElementById('fav-title').value = '';
+  document.getElementById('fav-url').value = '';
+  document.getElementById('fav-note').value = '';
+  sparkleEffect();
+}
+
+function sparkleEffect() {
+  ['⭐','💜','✨','🌟','💫'].forEach((ch, i) => {
+    setTimeout(() => {
+      const el = document.createElement('div');
+      el.style.cssText = `position:fixed;font-size:22px;left:${20+Math.random()*60}%;top:45%;z-index:9999;pointer-events:none;animation:noteFloat 2.2s ease-out forwards;`;
+      el.textContent = ch;
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 2300);
+    }, i * 110);
+  });
+}
+
+function loadFavs(filter) {
+  if (filter !== undefined) currentFilter = filter;
+  const all = JSON.parse(localStorage.getItem('ygnz_favs') || '[]');
+
+  // 更新计数
+  document.getElementById('cnt-all-fav').textContent = all.length;
+
+  const filtered = currentFilter === 'all' ? all : all.filter(f => f.cat === currentFilter);
+  const grid = document.getElementById('fav-grid');
+
+  if (!filtered.length) {
+    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;"><span class="empty-emoji">⭐</span><p>${currentFilter === 'all' ? '收藏夹还是空的哦～' : '这个分类还没有收藏哦～'}</p></div>`;
+    return;
+  }
+
+  grid.innerHTML = filtered.map(f => {
+    const realIdx = all.findIndex(x => x.id === f.id);
+    return `
+    <div class="fav-item-card">
+      <button class="fav-del" onclick="deleteFav(${f.id})">✕</button>
+      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
+        <span class="fav-type-label">${f.emoji} ${f.cat}</span>
+        <span class="perm-badge ${f.perm==='private'?'private':'public'}">${f.perm==='private'?'🔒 仅自己':'🌍 公开'}</span>
+      </div>
+      <div class="fav-title">${f.title}</div>
+      ${f.note ? `<div class="fav-note">${f.note}</div>` : ''}
+      ${f.url ? `<a href="${f.url}" target="_blank" class="fav-link">🔗 ${f.url.substring(0,35)}${f.url.length>35?'…':''}</a>` : ''}
+      ${(f.videos&&f.videos.length)||(f.docs&&f.docs.length) ? `<div class="attachment-row">
+        ${(f.videos||[]).map(v=>`<span class="attach-chip" onclick="playFavMed('${v.dataUrl}')">🎬 ${v.name}</span>`).join('')}
+        ${(f.docs||[]).map(d=>`<a class="attach-chip" href="${d.dataUrl}" download="${d.name}">📄 ${d.name}</a>`).join('')}
+      </div>` : ''}
+      <div class="fav-date" style="margin-top:10px;">收藏于 ${f.date}</div>
+    </div>`;
+  }).join('');
+}
+
+function filterFav(f, btn) {
+  document.querySelectorAll('.fav-tab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  loadFavs(f);
+}
+
+function deleteFav(id) {
+  let favs = JSON.parse(localStorage.getItem('ygnz_favs') || '[]');
+  favs = favs.filter(f => f.id !== id);
+  localStorage.setItem('ygnz_favs', JSON.stringify(favs));
+  loadFavs();
+}
+
+const sty = document.createElement('style');
+sty.textContent = `@keyframes noteFloat{0%{opacity:0.9;transform:translateY(0)}100%{opacity:0;transform:translateY(-80px)}}`;
+document.head.appendChild(sty);
+
+loadFavs();
+
+// 初始化权限和上传组件
+document.getElementById('fav-perm-area').innerHTML  = renderPermSelect('fav-perm');
+document.getElementById('fav-video-area').innerHTML = renderFileUpload('fav-video','上传相关视频（可选）','video/*,.mp4,.mov','🎬');
+document.getElementById('fav-doc-area').innerHTML   = renderFileUpload('fav-doc','上传相关文档（可选）','.pdf,.doc,.docx,.txt,.ppt,.pptx','📄');
+
+function playFavMed(src) {
+  const el = document.createElement('div');
+  el.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,0.8);z-index:10001;display:flex;align-items:center;justify-content:center;';
+  el.innerHTML=`<div style="position:relative;"><video src="${src}" controls autoplay style="max-width:90vw;max-height:80vh;border-radius:12px;"></video><button onclick="this.closest('div').parentNode.remove()" style="position:absolute;top:-12px;right:-12px;width:28px;height:28px;border-radius:50%;border:none;background:#a855f7;color:#fff;cursor:pointer;">✕</button></div>`;
+  el.onclick=e=>{if(e.target===el)el.remove();};
+  document.body.appendChild(el);
+}
+</script>
+</body>
+</html>

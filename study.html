@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>安静学习角落 📚 - 一根针的日常存档</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="shared.js"></script>
+  <style>
+    /* 单词卡翻转 */
+    .flip-card {
+      perspective: 1000px;
+      cursor: pointer;
+    }
+    .flip-inner {
+      position: relative;
+      width: 100%;
+      padding-top: 60%;
+      transition: transform 0.6s;
+      transform-style: preserve-3d;
+    }
+    .flip-card.flipped .flip-inner {
+      transform: rotateY(180deg);
+    }
+    .flip-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border-radius: 18px;
+      padding: 20px;
+      text-align: center;
+    }
+    .flip-front {
+      background: linear-gradient(135deg, rgba(255,255,255,0.95), var(--lavender-50));
+      border: 2px solid var(--lavender-200);
+    }
+    .flip-back {
+      background: linear-gradient(135deg, var(--lavender-100), var(--blush));
+      border: 2px solid var(--lavender-300);
+      transform: rotateY(180deg);
+    }
+    .flip-front .word-en {
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--lavender-600);
+      margin-bottom: 10px;
+    }
+    .flip-front .word-pos {
+      display: inline-block;
+      background: var(--lavender-200);
+      color: var(--lavender-700, #6d28d9);
+      border-radius: 10px;
+      padding: 3px 12px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .flip-front .tap-hint {
+      position: absolute;
+      bottom: 10px;
+      font-size: 10px;
+      color: var(--text-light);
+      letter-spacing: 1px;
+    }
+    .flip-back .word-cn-big {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--lavender-600);
+      margin-bottom: 8px;
+    }
+    .flip-back .word-example {
+      font-size: 12px;
+      color: var(--text-mid);
+      line-height: 1.7;
+    }
+
+    /* 打卡区 */
+    .study-log-card {
+      background: rgba(255,255,255,0.88);
+      border: 2px solid var(--lavender-200);
+      border-radius: 16px;
+      padding: 14px 18px;
+      margin-bottom: 12px;
+      transition: all 0.2s;
+      animation: fadeIn 0.4s ease;
+    }
+    .study-log-card:hover {
+      border-color: var(--lavender-300);
+      box-shadow: 0 4px 14px var(--shadow-lav);
+    }
+    .study-log-card .slc-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .study-log-card .slc-title {
+      font-weight: 700;
+      color: var(--lavender-600);
+      font-size: 14px;
+    }
+    .study-log-card .slc-meta {
+      font-size: 11px;
+      color: var(--text-light);
+    }
+    .study-log-card .slc-note {
+      font-size: 13px;
+      color: var(--text-mid);
+      line-height: 1.6;
+    }
+
+    /* 进度条组 */
+    .skill-progress-group { margin-bottom: 16px; }
+    .skill-label {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 6px;
+      font-size: 12px;
+    }
+    .skill-label .sl-name { color: var(--text-mid); font-weight: 600; }
+    .skill-label .sl-val { color: var(--lavender-500); font-weight: 700; }
+
+    /* 单词列表 */
+    .word-table-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      border-bottom: 1px dashed var(--lavender-100);
+      font-size: 13px;
+      transition: background 0.15s;
+    }
+    .word-table-row:hover { background: var(--lavender-50); border-radius: 10px; }
+    .word-table-row .wtr-en { font-weight: 700; color: var(--lavender-600); min-width: 100px; }
+    .word-table-row .wtr-pos {
+      color: white;
+      background: var(--lavender-400);
+      border-radius: 8px;
+      padding: 2px 7px;
+      font-size: 10px;
+      font-weight: 700;
+      min-width: 56px;
+      text-align: center;
+    }
+    .word-table-row .wtr-cn { color: var(--text-mid); flex: 1; }
+    .word-table-row .wtr-del { background:none;border:none;color:var(--lavender-200);cursor:pointer;font-size:14px;transition:color 0.2s; }
+    .word-table-row .wtr-del:hover { color: #e879f9; }
+
+    /* 学习类型选择 */
+    .study-types {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .stype-btn {
+      padding: 6px 14px;
+      border-radius: 16px;
+      border: 2px solid var(--lavender-200);
+      background: rgba(255,255,255,0.8);
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+      font-family: inherit;
+      color: var(--text-mid);
+      transition: all 0.2s;
+    }
+    .stype-btn:hover, .stype-btn.sel {
+      background: var(--lavender-200);
+      border-color: var(--lavender-400);
+      color: var(--lavender-600);
+    }
+
+    .tabs-study {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+    .ts-btn {
+      padding: 8px 20px;
+      border-radius: 20px;
+      border: 2px solid var(--lavender-200);
+      background: rgba(255,255,255,0.7);
+      color: var(--text-mid);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.2s;
+    }
+    .ts-btn.active, .ts-btn:hover {
+      background: var(--lavender-200);
+      border-color: var(--lavender-400);
+      color: var(--lavender-600);
+    }
+    .ts-panel { display: none; }
+    .ts-panel.active { display: block; animation: fadeIn 0.4s ease; }
+
+    /* 单词卡片练习 */
+    .quiz-area {
+      max-width: 500px;
+      margin: 0 auto;
+      text-align: center;
+    }
+    .quiz-nav {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 20px;
+    }
+    .quiz-counter {
+      font-size: 13px;
+      color: var(--text-light);
+      margin-bottom: 16px;
+    }
+  </style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a href="index.html" class="site-logo">
+      <span class="logo-emoji">🪡</span>
+      <div>
+        <span class="logo-text">一根针的日常存档</span>
+        <span class="logo-sub">✿ 记录每一天的小美好 ✿</span>
+      </div>
+    </a>
+    <nav class="site-nav">
+      <a href="index.html">🏠 主页</a>
+      <a href="music.html">🎵 歌声</a>
+      <a href="gallery.html">🎨 作品</a>
+      <a href="sport.html">💪 运动</a>
+      <a href="diary.html">📔 日记</a>
+      <a href="collection.html">⭐ 收藏</a>
+      <a href="study.html" class="active">📚 学习</a>
+    </nav>
+  </div>
+</header>
+
+<div class="page-hero">
+  <span class="hero-deco">📚</span>
+  <h1>安静学习角落</h1>
+  <p class="hero-sub">🌿 一点一滴，英语越来越好 ✨</p>
+  <div class="flower-row">🌿 ✿ 💜 ✿ 📚 ✿ 💜 ✿ 🌿</div>
+</div>
+
+<div class="main-content">
+
+  <!-- 统计 -->
+  <div class="grid-3" style="margin-bottom: 24px;">
+    <div class="stat-box">
+      <span class="stat-num" id="cnt-study-days">0</span>
+      <div class="stat-label">📅 学习天数</div>
+    </div>
+    <div class="stat-box">
+      <span class="stat-num" id="cnt-words-total">0</span>
+      <div class="stat-label">📝 词汇积累</div>
+    </div>
+    <div class="stat-box">
+      <span class="stat-num" id="cnt-study-total">0</span>
+      <div class="stat-label">⏱ 学习记录</div>
+    </div>
+  </div>
+
+  <!-- Tab -->
+  <div class="tabs-study">
+    <button class="ts-btn active" data-t="log">📝 学习记录</button>
+    <button class="ts-btn" data-t="words">📖 单词本</button>
+    <button class="ts-btn" data-t="quiz">🎴 翻转练习</button>
+    <button class="ts-btn" data-t="test">✏️ 单词测试</button>
+  </div>
+
+  <!-- ====== 学习记录 ====== -->
+  <div class="ts-panel active" id="ts-log">
+
+    <div class="card" style="margin-bottom: 22px;">
+      <div class="card-title">✏️ 记录今日学习</div>
+      <div class="study-types">
+        <button class="stype-btn sel" data-st="单词">📝 单词</button>
+        <button class="stype-btn" data-st="听力">🎧 听力</button>
+        <button class="stype-btn" data-st="口语">🗣 口语</button>
+        <button class="stype-btn" data-st="阅读">📖 阅读</button>
+        <button class="stype-btn" data-st="语法">✍️ 语法</button>
+        <button class="stype-btn" data-st="写作">📄 写作</button>
+        <button class="stype-btn" data-st="其他">🌿 其他</button>
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label>学习内容 / 主题</label>
+          <input type="text" id="study-topic" placeholder="例：新概念第3课 / 背了20个单词" />
+        </div>
+        <div class="form-group">
+          <label>日期</label>
+          <input type="date" id="study-date" />
+        </div>
+        <div class="form-group">
+          <label>时长（分钟）</label>
+          <input type="number" id="study-min" placeholder="30" min="1" />
+        </div>
+        <div class="form-group">
+          <label>自我评价</label>
+          <select id="study-eval">
+            <option value="很棒">😊 今天很棒！</option>
+            <option value="不错">🌸 还不错～</option>
+            <option value="一般">😌 一般般</option>
+            <option value="有点累">😮‍💨 有点累</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>学习笔记 / 收获</label>
+        <textarea id="study-note" placeholder="记下今天的收获和感想～" rows="3"></textarea>
+      </div>
+      <button class="btn btn-primary" onclick="addStudyLog()">✿ 打卡学习！</button>
+    </div>
+
+    <!-- 技能进度 -->
+    <div class="card" style="margin-bottom: 22px;">
+      <div class="card-title">📊 英语技能进度</div>
+      <p style="font-size:12px;color:var(--text-light);margin-bottom:16px;">根据学习记录自动统计各项时长</p>
+      <div id="skill-bars"></div>
+    </div>
+
+    <!-- 日志列表 -->
+    <div class="card">
+      <div class="card-title">📅 学习日志</div>
+      <div id="study-log-list">
+        <div class="empty-state">
+          <span class="empty-emoji">📚</span>
+          <p>还没有学习记录哦～<br/>今天开始打卡吧！</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ====== 单词本 ====== -->
+  <div class="ts-panel" id="ts-words">
+
+    <div class="card" style="margin-bottom: 20px;">
+      <div class="card-title">📝 添加新单词</div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;">
+        <div class="form-group">
+          <label>英文单词</label>
+          <input type="text" id="word-en" placeholder="lavender" />
+        </div>
+        <div class="form-group">
+          <label>词性</label>
+          <select id="word-pos" style="width:100%;padding:10px 12px;border:2px solid var(--lavender-200);border-radius:12px;background:rgba(255,255,255,0.9);font-family:inherit;font-size:13px;color:var(--text-mid);cursor:pointer;">
+            <option value="n.">n. 名词</option>
+            <option value="v.">v. 动词</option>
+            <option value="adj.">adj. 形容词</option>
+            <option value="adv.">adv. 副词</option>
+            <option value="prep.">prep. 介词</option>
+            <option value="conj.">conj. 连词</option>
+            <option value="pron.">pron. 代词</option>
+            <option value="int.">int. 感叹词</option>
+            <option value="num.">num. 数词</option>
+            <option value="phr.">phr. 短语</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>中文释义</label>
+          <input type="text" id="word-cn" placeholder="薰衣草" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label>例句（可选）</label>
+        <input type="text" id="word-example" placeholder="Lavender fields smell wonderful." />
+      </div>
+      <div id="word-perm-area"></div>
+      <div id="word-doc-area"></div>
+      <button class="btn btn-primary" onclick="addWord()">✿ 加入单词本！</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title" style="justify-content:space-between;">
+        <span>📖 我的单词本</span>
+        <span style="font-size:11px;color:var(--text-light);" id="word-count-label">0 个单词</span>
+      </div>
+      <div id="word-list">
+        <div class="empty-state">
+          <span class="empty-emoji">📖</span>
+          <p>单词本还是空的～<br/>快来添加第一个单词吧！</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ====== 单词练习（翻转） ====== -->
+  <div class="ts-panel" id="ts-quiz">
+    <div class="quiz-area">
+      <div class="card" style="margin-bottom:16px;text-align:left;">
+        <div class="card-title">🎴 翻转卡片练习</div>
+        <p style="font-size:12px;color:var(--text-light);margin-bottom:4px;">点击卡片翻转查看中文释义</p>
+      </div>
+
+      <div id="quiz-area-content">
+        <div class="empty-state">
+          <span class="empty-emoji">🎴</span>
+          <p>单词本还没有单词哦～<br/>先去单词本添加几个吧！</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====== 单词测试 ====== -->
+  <div class="ts-panel" id="ts-test">
+    <div class="card" style="margin-bottom:16px;">
+      <div class="card-title">✏️ 单词测试</div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+        <div class="form-group" style="margin:0;flex:1;min-width:160px;">
+          <label>测试模式</label>
+          <select id="test-mode" style="width:100%;padding:8px 12px;border:2px solid var(--lavender-200);border-radius:10px;font-family:inherit;font-size:13px;">
+            <option value="en2cn">英文 → 中文（看单词选释义）</option>
+            <option value="cn2en">中文 → 英文（看释义写单词）</option>
+            <option value="fill">完形填空（填写缺失字母）</option>
+          </select>
+        </div>
+        <div style="padding-top:18px;">
+          <button class="btn btn-primary" onclick="startTest()">🚀 开始测试</button>
+        </div>
+      </div>
+    </div>
+    <div id="test-content">
+      <div class="empty-state">
+        <span class="empty-emoji">✏️</span>
+        <p>点击"开始测试"开始挑战～<br/>至少需要4个单词哦！</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="chiikawa-bar" style="margin-top:32px;">
+    <span>📚</span><span>💜</span><span>✏️</span><span>💜</span><span>📖</span>
+    <span>💜</span><span>🐭</span><span>💜</span><span>📝</span><span>💜</span>
+    <span>🌿</span><span>💜</span><span>✿</span>
+  </div>
+
+</div>
+
+<footer class="site-footer">
+  <span class="footer-deco">💜🌿🐭💜🌿🐻💜🌿🐇💜</span>
+  <p>一根针的日常存档 ✿ 安静学习角落</p>
+</footer>
+
+<script>
+let selStudyType = '单词';
+let quizIndex = 0;
+let quizWords = [];
+
+document.getElementById('study-date').value = new Date().toISOString().split('T')[0];
+
+// Tab切换（在末尾统一重新绑定）
+
+// 学习类型
+document.querySelectorAll('.stype-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.stype-btn').forEach(b => b.classList.remove('sel'));
+    btn.classList.add('sel');
+    selStudyType = btn.dataset.st;
+  });
+});
+
+// ===== 学习记录 =====
+function addStudyLog() {
+  const topic = document.getElementById('study-topic').value.trim();
+  if (!topic) { alert('请填写学习内容～'); return; }
+  const logs = JSON.parse(localStorage.getItem('ygnz_study_logs') || '[]');
+  logs.unshift({
+    type: selStudyType,
+    topic,
+    date: document.getElementById('study-date').value,
+    min: parseInt(document.getElementById('study-min').value) || 0,
+    eval: document.getElementById('study-eval').value,
+    note: document.getElementById('study-note').value.trim()
+  });
+  localStorage.setItem('ygnz_study_logs', JSON.stringify(logs));
+  loadStudyLogs();
+  document.getElementById('study-topic').value = '';
+  document.getElementById('study-min').value = '';
+  document.getElementById('study-note').value = '';
+  spawnParticles(['📚','💜','✨','⭐','🌸']);
+}
+
+function loadStudyLogs() {
+  const logs = JSON.parse(localStorage.getItem('ygnz_study_logs') || '[]');
+  const days = new Set(logs.map(l => l.date)).size;
+  document.getElementById('cnt-study-days').textContent = days;
+  document.getElementById('cnt-study-total').textContent = logs.length;
+
+  // 技能进度
+  const types = ['单词','听力','口语','阅读','语法','写作','其他'];
+  const typeEmoji = {'单词':'📝','听力':'🎧','口语':'🗣','阅读':'📖','语法':'✍️','写作':'📄','其他':'🌿'};
+  const totals = {};
+  const maxMin = Math.max(1, ...types.map(t => logs.filter(l => l.type === t).reduce((a, b) => a + (b.min || 0), 0)));
+  types.forEach(t => {
+    totals[t] = logs.filter(l => l.type === t).reduce((a, b) => a + (b.min || 0), 0);
+  });
+  const barsEl = document.getElementById('skill-bars');
+  barsEl.innerHTML = types.map(t => `
+    <div class="skill-progress-group">
+      <div class="skill-label">
+        <span class="sl-name">${typeEmoji[t]} ${t}</span>
+        <span class="sl-val">${totals[t]} 分钟</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" style="width:${Math.min(100,(totals[t]/maxMin*100)).toFixed(1)}%"></div>
+      </div>
+    </div>
+  `).join('');
+
+  const container = document.getElementById('study-log-list');
+  if (!logs.length) {
+    container.innerHTML = `<div class="empty-state"><span class="empty-emoji">📚</span><p>还没有学习记录哦～</p></div>`;
+    return;
+  }
+  const evalEmoji = {'很棒':'😊','不错':'🌸','一般':'😌','有点累':'😮‍💨'};
+  container.innerHTML = logs.map((l, i) => `
+    <div class="study-log-card">
+      <div class="slc-header">
+        <div>
+          <span class="tag">${l.type}</span>
+          <span class="slc-title" style="margin-left:8px;">${l.topic}</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span class="slc-meta">${l.date} · ${l.min ? l.min+'分钟' : '-'}</span>
+          <span style="font-size:16px;">${evalEmoji[l.eval] || '😊'}</span>
+          <button onclick="deleteLog(${i})" style="background:none;border:none;color:var(--text-light);cursor:pointer;font-size:14px;">✕</button>
+        </div>
+      </div>
+      ${l.note ? `<div class="slc-note">${l.note}</div>` : ''}
+    </div>
+  `).join('');
+}
+
+function deleteLog(i) {
+  const logs = JSON.parse(localStorage.getItem('ygnz_study_logs') || '[]');
+  logs.splice(i, 1);
+  localStorage.setItem('ygnz_study_logs', JSON.stringify(logs));
+  loadStudyLogs();
+}
+
+// ===== 单词本 =====
+function addWord() {
+  const en = document.getElementById('word-en').value.trim();
+  const cn = document.getElementById('word-cn').value.trim();
+  if (!en || !cn) { alert('请填写英文和中文释义～'); return; }
+  const words = JSON.parse(localStorage.getItem('ygnz_words') || '[]');
+  words.push({
+    id: Date.now(),
+    en, cn,
+    pos: document.getElementById('word-pos').value,
+    example: document.getElementById('word-example').value.trim(),
+    date: new Date().toISOString().split('T')[0],
+    perm: getPermValue('word-perm'),
+    docs: getUploadedFiles('word-doc').map(f=>({name:f.name,size:f.size,dataUrl:f.dataUrl}))
+  });
+  localStorage.setItem('ygnz_words', JSON.stringify(words));
+  loadWords();
+  document.getElementById('word-en').value = '';
+  document.getElementById('word-cn').value = '';
+  document.getElementById('word-example').value = '';
+}
+
+function loadWords() {
+  const words = JSON.parse(localStorage.getItem('ygnz_words') || '[]');
+  document.getElementById('cnt-words-total').textContent = words.length;
+  document.getElementById('word-count-label').textContent = words.length + ' 个单词';
+  const container = document.getElementById('word-list');
+  if (!words.length) {
+    container.innerHTML = `<div class="empty-state"><span class="empty-emoji">📖</span><p>单词本还是空的～</p></div>`;
+    return;
+  }
+  container.innerHTML = words.map((w, i) => `
+    <div class="word-table-row">
+      <span class="wtr-en">${w.en}</span>
+      <span class="wtr-pos">${w.pos || w.ph || 'n.'}</span>
+      <span class="wtr-cn">${w.cn}${w.example ? ' · <em style="font-size:11px;color:var(--text-light);">' + w.example + '</em>' : ''}
+        ${w.perm==='private'?'<span class="perm-badge private" style="margin-left:4px;">🔒 仅自己</span>':''}
+        ${(w.docs&&w.docs.length)?`<span class="attachment-row" style="display:inline-flex;">${w.docs.map(d=>`<a class="attach-chip" href="${d.dataUrl}" download="${d.name}">📄 ${d.name}</a>`).join('')}</span>`:''}
+      </span>
+      <button class="wtr-del" onclick="deleteWord(${i})">✕</button>
+    </div>
+  `).join('');
+}
+
+function deleteWord(i) {
+  const words = JSON.parse(localStorage.getItem('ygnz_words') || '[]');
+  words.splice(i, 1);
+  localStorage.setItem('ygnz_words', JSON.stringify(words));
+  loadWords();
+}
+
+// ===== 单词练习 =====
+function initQuiz() {
+  quizWords = JSON.parse(localStorage.getItem('ygnz_words') || '[]');
+  if (!quizWords.length) {
+    document.getElementById('quiz-area-content').innerHTML = `
+      <div class="empty-state"><span class="empty-emoji">🎴</span><p>单词本还没有单词哦～<br/>先去单词本添加几个吧！</p></div>`;
+    return;
+  }
+  // 随机打乱
+  quizWords = [...quizWords].sort(() => Math.random() - 0.5);
+  quizIndex = 0;
+  renderQuizCard();
+}
+
+function renderQuizCard() {
+  const w = quizWords[quizIndex];
+  if (!w) return;
+  document.getElementById('quiz-area-content').innerHTML = `
+    <div class="quiz-counter">${quizIndex + 1} / ${quizWords.length}</div>
+    <div class="flip-card" id="quiz-card" onclick="this.classList.toggle('flipped')">
+      <div class="flip-inner">
+        <div class="flip-face flip-front">
+          <div class="word-en">${w.en}</div>
+          <div class="word-pos">${w.pos || w.ph || 'n.'}</div>
+          <div class="tap-hint">点击翻转查看释义 ▾</div>
+        </div>
+        <div class="flip-face flip-back">
+          <div class="word-cn-big">${w.cn}</div>
+          ${w.example ? `<div class="word-example">${w.example}</div>` : ''}
+        </div>
+      </div>
+    </div>
+    <div class="quiz-nav">
+      <button class="btn" onclick="prevCard()" ${quizIndex === 0 ? 'disabled' : ''}>‹ 上一个</button>
+      <button class="btn btn-primary" onclick="nextCard()">下一个 ›</button>
+    </div>
+    <div style="margin-top:16px;text-align:center;">
+      <button class="btn" onclick="initQuiz()" style="font-size:12px;">🔀 重新洗牌</button>
+    </div>
+  `;
+}
+
+function nextCard() {
+  if (quizIndex < quizWords.length - 1) { quizIndex++; renderQuizCard(); }
+  else {
+    document.getElementById('quiz-area-content').innerHTML = `
+      <div class="empty-state">
+        <span class="empty-emoji">🎉</span>
+        <p>全部单词练习完成啦！<br/>太棒了 💜</p>
+        <button class="btn btn-primary" onclick="initQuiz()" style="margin-top:16px;">🔄 再来一遍</button>
+      </div>`;
+  }
+}
+
+function prevCard() {
+  if (quizIndex > 0) { quizIndex--; renderQuizCard(); }
+}
+
+function spawnParticles(arr) {
+  arr.forEach((ch, i) => {
+    setTimeout(() => {
+      const el = document.createElement('div');
+      el.style.cssText = `position:fixed;font-size:20px;left:${20+Math.random()*60}%;top:45%;z-index:9999;pointer-events:none;animation:noteFloat 2.2s ease-out forwards;`;
+      el.textContent = ch;
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 2300);
+    }, i * 100);
+  });
+}
+
+const ss = document.createElement('style');
+ss.textContent = `@keyframes noteFloat{0%{opacity:0.9;transform:translateY(0)}100%{opacity:0;transform:translateY(-80px)}}`;
+document.head.appendChild(ss);
+
+loadStudyLogs();
+loadWords();
+
+// 初始化权限和上传组件
+document.getElementById('word-perm-area').innerHTML = renderPermSelect('word-perm');
+document.getElementById('word-doc-area').innerHTML  = renderFileUpload('word-doc','上传单词笔记文档（可选）','.pdf,.doc,.docx,.txt','📄');
+
+// ===== 单词测试 =====
+let testWords = [], testIdx = 0, testScore = 0, testTotal = 0;
+
+document.querySelectorAll('.ts-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.ts-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.ts-panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('ts-' + btn.dataset.t).classList.add('active');
+    if (btn.dataset.t === 'quiz') initQuiz();
+    if (btn.dataset.t === 'test') resetTest();
+  });
+});
+
+function resetTest() {
+  document.getElementById('test-content').innerHTML = `
+    <div class="empty-state">
+      <span class="empty-emoji">✏️</span>
+      <p>选择模式后点击"开始测试"吧～<br/>至少需要4个单词！</p>
+    </div>`;
+}
+
+function startTest() {
+  const all = JSON.parse(localStorage.getItem('ygnz_words') || '[]');
+  if (all.length < 4) {
+    alert('单词本里至少需要4个单词才能开始测试哦～');
+    return;
+  }
+  testWords = [...all].sort(() => Math.random() - 0.5).slice(0, Math.min(10, all.length));
+  testIdx = 0;
+  testScore = 0;
+  testTotal = testWords.length;
+  renderTestQuestion();
+}
+
+function renderTestQuestion() {
+  const mode = document.getElementById('test-mode').value;
+  if (testIdx >= testWords.length) {
+    showTestResult();
+    return;
+  }
+  const w = testWords[testIdx];
+  const all = JSON.parse(localStorage.getItem('ygnz_words') || '[]');
+  const container = document.getElementById('test-content');
+
+  if (mode === 'en2cn') {
+    // 英文→中文：4选一
+    const wrongPool = all.filter(x => x.id !== w.id).sort(() => Math.random()-0.5).slice(0,3);
+    const options = [...wrongPool, w].sort(() => Math.random()-0.5);
+    container.innerHTML = `
+      <div class="card">
+        <div style="font-size:12px;color:var(--text-light);margin-bottom:14px;">题目 ${testIdx+1} / ${testTotal} &nbsp;|&nbsp; 得分：${testScore}</div>
+        <div style="font-size:26px;font-weight:800;color:var(--lavender-600);text-align:center;margin-bottom:8px;">${w.en}</div>
+        <div style="text-align:center;margin-bottom:24px;"><span style="background:var(--lavender-100);border-radius:10px;padding:3px 12px;font-size:12px;color:var(--lavender-600);">${w.pos||'n.'}</span></div>
+        <div style="font-size:13px;color:var(--text-light);margin-bottom:16px;text-align:center;">👇 选择正确的中文释义</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          ${options.map(opt=>`
+            <button class="btn" onclick="checkAnswer('${escStr(opt.cn)}','${escStr(w.cn)}')" style="font-size:14px;padding:14px 10px;text-align:center;">
+              ${opt.cn}
+            </button>`).join('')}
+        </div>
+      </div>`;
+
+  } else if (mode === 'cn2en') {
+    // 中文→英文：填写
+    container.innerHTML = `
+      <div class="card">
+        <div style="font-size:12px;color:var(--text-light);margin-bottom:14px;">题目 ${testIdx+1} / ${testTotal} &nbsp;|&nbsp; 得分：${testScore}</div>
+        <div style="font-size:22px;font-weight:700;color:var(--lavender-600);text-align:center;margin-bottom:24px;">${w.cn}</div>
+        <div style="font-size:13px;color:var(--text-light);margin-bottom:10px;text-align:center;">✏️ 写出对应的英文单词</div>
+        <input type="text" id="test-input" placeholder="输入英文单词..." style="width:100%;box-sizing:border-box;padding:12px 14px;border:2px solid var(--lavender-200);border-radius:12px;font-size:16px;font-family:inherit;text-align:center;" onkeydown="if(event.key==='Enter')submitFill()" />
+        <button class="btn btn-primary" onclick="submitFill()" style="margin-top:12px;width:100%;">✿ 提交答案</button>
+        <div id="test-hint" style="margin-top:10px;text-align:center;font-size:12px;color:var(--text-light);">提示：${w.pos||''} · ${w.en.length} 个字母</div>
+      </div>`;
+    setTimeout(() => document.getElementById('test-input')?.focus(), 100);
+
+  } else {
+    // 完形填空：填写缺失字母
+    const masked = maskWord(w.en);
+    container.innerHTML = `
+      <div class="card">
+        <div style="font-size:12px;color:var(--text-light);margin-bottom:14px;">题目 ${testIdx+1} / ${testTotal} &nbsp;|&nbsp; 得分：${testScore}</div>
+        <div style="font-size:13px;color:var(--text-mid);text-align:center;margin-bottom:8px;">${w.cn} <span style="background:var(--lavender-100);border-radius:8px;padding:2px 8px;font-size:11px;">${w.pos||'n.'}</span></div>
+        <div style="font-size:28px;font-weight:800;color:var(--lavender-600);text-align:center;letter-spacing:6px;margin-bottom:20px;">${masked}</div>
+        <div style="font-size:13px;color:var(--text-light);margin-bottom:10px;text-align:center;">✏️ 完整拼写这个单词</div>
+        <input type="text" id="test-input" placeholder="完整拼写..." style="width:100%;box-sizing:border-box;padding:12px 14px;border:2px solid var(--lavender-200);border-radius:12px;font-size:16px;font-family:inherit;text-align:center;" onkeydown="if(event.key==='Enter')submitFill()" />
+        <button class="btn btn-primary" onclick="submitFill()" style="margin-top:12px;width:100%;">✿ 提交答案</button>
+      </div>`;
+    setTimeout(() => document.getElementById('test-input')?.focus(), 100);
+  }
+}
+
+function maskWord(word) {
+  const arr = word.split('');
+  const hideCount = Math.max(1, Math.floor(arr.length * 0.4));
+  const indices = [];
+  while (indices.length < hideCount) {
+    const i = Math.floor(Math.random() * arr.length);
+    if (!indices.includes(i)) indices.push(i);
+  }
+  return arr.map((c, i) => indices.includes(i) ? '_' : c).join('');
+}
+
+function escStr(s) { return (s||'').replace(/'/g,"\\'").replace(/"/g,'&quot;'); }
+
+function checkAnswer(selected, correct) {
+  const right = selected.trim() === correct.trim();
+  if (right) testScore++;
+  const container = document.getElementById('test-content');
+  const w = testWords[testIdx];
+  container.innerHTML = `
+    <div class="card" style="text-align:center;">
+      <div style="font-size:48px;margin-bottom:10px;">${right ? '🎉' : '😮'}</div>
+      <div style="font-size:18px;font-weight:800;color:${right?'#15803d':'#dc2626'};margin-bottom:8px;">${right ? '答对啦！+1分' : '差一点！'}</div>
+      <div style="font-size:15px;color:var(--lavender-600);font-weight:700;">${w.en}</div>
+      <div style="font-size:13px;color:var(--text-mid);margin:8px 0;">${w.pos||''} ${w.cn}</div>
+      ${w.example ? `<div style="font-size:12px;color:var(--text-light);font-style:italic;">"${w.example}"</div>` : ''}
+      <button class="btn btn-primary" onclick="nextTestQ()" style="margin-top:20px;">下一题 ›</button>
+    </div>`;
+  if (right) spawnParticles(['⭐','💜','✨']);
+}
+
+function submitFill() {
+  const input = document.getElementById('test-input');
+  if (!input) return;
+  const userAns = input.value.trim().toLowerCase();
+  const correct = testWords[testIdx].en.toLowerCase();
+  checkAnswer(userAns, correct);
+}
+
+function nextTestQ() {
+  testIdx++;
+  renderTestQuestion();
+}
+
+function showTestResult() {
+  const pct = Math.round(testScore / testTotal * 100);
+  const grade = pct >= 90 ? '💜 优秀！' : pct >= 70 ? '🌸 不错！' : pct >= 50 ? '😌 加油！' : '🌿 继续练习！';
+  document.getElementById('test-content').innerHTML = `
+    <div class="card" style="text-align:center;">
+      <div style="font-size:52px;margin-bottom:12px;">📊</div>
+      <div style="font-size:24px;font-weight:800;color:var(--lavender-600);margin-bottom:6px;">测试完成！</div>
+      <div style="font-size:40px;font-weight:900;color:var(--lavender-500);">${testScore} <span style="font-size:20px;color:var(--text-mid);">/ ${testTotal}</span></div>
+      <div style="font-size:18px;margin:8px 0 20px;">${grade} 正确率 ${pct}%</div>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+        <button class="btn btn-primary" onclick="startTest()">🔄 再测一次</button>
+        <button class="btn" onclick="resetTest()">🌿 返回设置</button>
+      </div>
+    </div>`;
+  spawnParticles(['🎉','⭐','💜','✨','🌸']);
+}
+</script>
+
+</body>
+</html>
